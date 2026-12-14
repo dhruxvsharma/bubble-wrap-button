@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bubble Wrap Button · a React button you pop open · by Dhruv Sharma</title>
+    <meta
+      name="description"
+      content="Bubble Wrap Button is an open-source React confirm button under a strip of bubble wrap. Pop a few bubbles, the rest go on their own, and the wrap comes off. Designed and built by Dhruv Sharma (@dhruxvsharma)."
+    />
+    <meta name="author" content="Dhruv Sharma" />
+    <meta name="creator" content="Dhruv Sharma" />
+    <meta name="keywords" content="Bubble Wrap Button, React button, confirm button, shadcn component, Tailwind CSS, interaction design, design engineering, micro-interaction, Dhruv Sharma, dhruxvsharma" />
+
+    <link rel="author" href="https://github.com/dhruxvsharma" />
+    <link rel="me" href="https://x.com/dhruxvsharma" />
+    <link rel="me" href="https://www.linkedin.com/in/dhruxvsharma/" />
+    <link rel="me" href="https://github.com/dhruxvsharma" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bubble Wrap Button" />
+    <meta property="og:title" content="Bubble Wrap Button · a React button you pop open" />
+    <meta property="og:description" content="An open-source React confirm button under a strip of bubble wrap. Designed and built by Dhruv Sharma." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@dhruxvsharma" />
+    <meta name="twitter:creator" content="@dhruxvsharma" />
+
+    <link rel="icon" href="/src/assets/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <script>
+      // The theme in the link (?theme=light), else the one you last picked, else your system's,
+      // set before the page paints.
+      const asked = new URLSearchParams(location.search).get("theme");
+      const theme = (asked === "light" || asked === "dark" ? asked : null) ?? localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    </script>
+  </head>
+  <body>
+    <!-- What crawlers and no-JS readers see; React replaces it on load -->
+    <div id="root">
+      <main style="max-width: 640px; margin: 64px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
+        <h1>Bubble Wrap Button</h1>
+        <p>A React confirm button under a strip of bubble wrap. Pop a few bubbles and the rest go on their own, the wrap comes off, and it's a real button. Press it, and a fresh sheet rolls back on. Built with React, Motion and Tailwind CSS; installs with the shadcn CLI.</p>
+        <p><a href="https://github.com/dhruxvsharma/bubble-wrap-button">Source on GitHub</a></p>
+        <p>Designed and built by <a href="https://x.com/dhruxvsharma">Dhruv Sharma (@dhruxvsharma)</a>.</p>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
