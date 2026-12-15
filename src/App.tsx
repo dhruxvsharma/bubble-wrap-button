@@ -841,6 +841,12 @@ function Stage({
   return (
     <Row label="Bubble Wrap Button, live" inner="relative grid h-[420px] place-items-center overflow-hidden pt-14 sm:h-[480px]">
       <Board />
+      {/* The finish's light falling on the paper around it; the rest of the page stays blue. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[180px] w-[440px] -translate-x-1/2 -translate-y-[46%] rounded-full opacity-[0.09] blur-[48px] transition-[background-color] duration-700 dark:opacity-[0.1]"
+        style={{ backgroundColor: finish.swatch }}
+      />
 
       <Note className="top-[96px] left-9 -rotate-[5deg]" arrow="M6 2 C 10 22, 26 32, 52 34 M44 29 L52 34 L45 39">
         {"pop a few.\nthe rest go on their own"}
@@ -973,7 +979,7 @@ function Status({ status, left, finish }: { status: Status; left: number; finish
     <p aria-live="polite" className="pill inline-flex h-8 items-center pr-3 pl-1 text-[12.5px] leading-none">
       <span className="relative grid size-6 place-items-center">
         <Bub c={finish.swatch} size={14} className={cn("transition-[scale,opacity] duration-500 ease-[cubic-bezier(0.3,1.5,0.5,1)]", gone ? "scale-50 opacity-0" : status === "popping" || status === "finishing" ? "scale-90" : "scale-100")} />
-        <span className={cn("absolute inset-0 grid place-items-center text-accent transition-[opacity,scale] duration-300", gone ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
+        <span style={{ color: finish.accent }} className={cn("absolute inset-0 grid place-items-center transition-[opacity,scale] duration-300", gone ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
           <CreaseMark size={12} />
         </span>
         {live ? <span className="absolute inset-[5px] animate-[pulse-accent_1.4s_ease-in-out_infinite] rounded-full" /> : null}
@@ -2130,11 +2136,6 @@ export function App() {
   useEffect(() => {
     if (wrap === "rewrapping") setLeft(NEEDED);
   }, [wrap]);
-
-  // The page borrows its one colour from the finish on the stage.
-  useEffect(() => {
-    document.documentElement.style.setProperty("--accent", finish.accent);
-  }, [finish]);
 
   // The last pop lands a beat before the button says it's finishing; it already is.
   const status: Status = wrap === "wrapped" ? (left === 0 ? "finishing" : left < NEEDED ? "popping" : "wrapped") : wrap;
