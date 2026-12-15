@@ -244,8 +244,9 @@ function Sheet({ className, style }: { className?: string; style?: CSSProperties
   );
 }
 
-/* The page's mark, the favicon drawn live: six bubbles on a blue tile. They pop along with the
-   button on the stage, and come back when a fresh sheet goes on. */
+/* The page's mark, the favicon drawn live: a bubble with a face, glancing up at two little ones.
+   As you pop the stage button the little ones go, the face blinks at each pop, and once it's
+   unwrapped the eyes close in a smile. A fresh sheet brings it all back. */
 const ICON_DOMES = [
   [32, 32],
   [41.5, 15.6],
@@ -256,39 +257,121 @@ const ICON_DOMES = [
 ] as const;
 
 function AppIcon({ popped, className }: { popped: number; className?: string }) {
+  const happy = popped >= ICON_DOMES.length;
   return (
-    <svg aria-hidden viewBox="0 0 64 64" className={cn("block", className)}>
+    <svg aria-hidden viewBox="0 0 512 512" className={cn("block", className)}>
       <defs>
-        <linearGradient id="bw-tile" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4f6cf0" />
-          <stop offset="1" stopColor="#2d45c4" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="15" fill="url(#bw-tile)" />
-      <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" strokeOpacity="0.22" />
-      {/* The one by the corner was always gone. */}
-      <path d="M17.5 14.2l2.6 2 2.2-2.8 2.8 2.4M18.6 18l3.4-1 3 1.2" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-      {ICON_DOMES.map(([x, y], i) => {
-        const gone = i < popped;
-        return (
-          <g key={i}>
-            <g className="transition-[opacity,scale] duration-200 ease-out" style={{ transformBox: "fill-box", transformOrigin: "center", opacity: gone ? 0 : 1, scale: gone ? "0.5" : "1" }}>
-              <circle cx={x + 0.8} cy={y + 1.2} r={8.6} fill="#0b1650" fillOpacity={0.28} />
-              <circle cx={x} cy={y} r={8.6} fill="url(#bw-glass)" />
-            </g>
-            <path
-              d={`M${x - 4.5} ${y - 1.4}l2.6 2 2.2-2.8 2.8 2.4M${x - 3.4} ${y + 2.4}l3.4-1 3 1.2`}
-              fill="none"
-              stroke="#fff"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="transition-opacity duration-300"
-              style={{ opacity: gone ? 0.6 : 0 }}
-            />
+          <linearGradient id="ai-bg" x1="0.05" y1="0" x2="0.95" y2="1">
+            <stop offset="0" stopColor="#8396ff"/>
+            <stop offset="0.42" stopColor="#4f62f7"/>
+            <stop offset="1" stopColor="#2b2ec2"/>
+          </linearGradient>
+          <radialGradient id="ai-sky" cx="0.16" cy="0.08" r="0.75">
+            <stop offset="0" stopColor="#c3ceff" stopOpacity="0.75"/>
+            <stop offset="1" stopColor="#c3ceff" stopOpacity="0"/>
+          </radialGradient>
+          <clipPath id="ai-tile"><rect width="512" height="512" rx="116"/></clipPath>
+          <radialGradient id="ai-body" cx="0.56" cy="0.6" r="0.56">
+            <stop offset="0" stopColor="#7d9cff"/>
+            <stop offset="0.5" stopColor="#b9cbff"/>
+            <stop offset="0.82" stopColor="#e9efff"/>
+            <stop offset="1" stopColor="#ffffff"/>
+          </radialGradient>
+          <radialGradient id="ai-small" cx="0.56" cy="0.62" r="0.58">
+            <stop offset="0" stopColor="#93acff"/>
+            <stop offset="0.7" stopColor="#dfe7ff"/>
+            <stop offset="1" stopColor="#ffffff"/>
+          </radialGradient>
+          <linearGradient id="ai-rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.95"/>
+            <stop offset="0.6" stopColor="#fff" stopOpacity="0.2"/>
+            <stop offset="1" stopColor="#fff" stopOpacity="0.6"/>
+          </linearGradient>
+          <linearGradient id="ai-edge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.3"/>
+            <stop offset="0.12" stopColor="#fff" stopOpacity="0"/>
+          </linearGradient>
+          <pattern id="ai-sheet" width="44" height="38" patternUnits="userSpaceOnUse" patternTransform="translate(6 4)">
+            <circle cx="11" cy="10" r="13" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="2"/>
+            <circle cx="33" cy="29" r="13" fill="none" stroke="#fff" strokeOpacity="0.16" strokeWidth="2"/>
+            <circle cx="6" cy="5" r="2.4" fill="#fff" fillOpacity="0.3"/>
+            <circle cx="28" cy="24" r="2.4" fill="#fff" fillOpacity="0.3"/>
+          </pattern>
+          <radialGradient id="ai-fade" cx="0.1" cy="0.05" r="0.75">
+            <stop offset="0" stopColor="#fff" stopOpacity="1"/>
+            <stop offset="0.55" stopColor="#fff" stopOpacity="0.35"/>
+            <stop offset="1" stopColor="#fff" stopOpacity="0"/>
+          </radialGradient>
+          <mask id="ai-fadeMask"><rect width="512" height="512" fill="url(#ai-fade)"/></mask>
+          <radialGradient id="ai-eye" cx="0.4" cy="0.35" r="0.7">
+            <stop offset="0" stopColor="#3a4fd6"/>
+            <stop offset="0.55" stopColor="#1a2386"/>
+            <stop offset="1" stopColor="#0b0f4d"/>
+          </radialGradient>
+          <radialGradient id="ai-white" cx="0.42" cy="0.38" r="0.65">
+            <stop offset="0" stopColor="#ffffff"/>
+            <stop offset="0.8" stopColor="#f1f4ff"/>
+            <stop offset="1" stopColor="#d6defc"/>
+          </radialGradient>
+          <filter id="ai-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+          <filter id="ai-blur18" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+        </defs>
+
+        <g clipPath="url(#ai-tile)">
+          <rect width="512" height="512" fill="url(#ai-bg)"/>
+          <rect width="512" height="512" fill="url(#ai-sky)"/>
+
+          <rect width="512" height="512" fill="url(#ai-sheet)" mask="url(#ai-fadeMask)"/>
+
+          {/* ripples: the bubble's echo, stepping out toward the corner */}
+          <circle cx="322" cy="344" r="292" fill="#fff" fillOpacity="0.07"/>
+          <circle cx="322" cy="344" r="250" fill="#fff" fillOpacity="0.09"/>
+
+          {/* a cast glow under the bubble */}
+          <circle cx="300" cy="330" r="206" fill="#1c1f9e" fillOpacity="0.45" filter="url(#ai-blur18)"/>
+
+          {/* the bubble */}
+          <circle cx="322" cy="344" r="204" fill="url(#ai-body)"/>
+          <circle cx="322" cy="344" r="202" fill="none" stroke="url(#ai-rim)" strokeWidth="4"/>
+          {/* specular: a long arc of light up its shoulder */}
+          <path d="M168 330 A156 156 0 0 1 262 202" fill="none" stroke="#fff" strokeWidth="26" strokeLinecap="round" filter="url(#ai-soft)" opacity="0.95"/>
+          <path d="M178 312 A150 150 0 0 1 246 220" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round"/>
+          {/* eyes, glancing up at the little one */}
+          <g key={popped} className="ai-blink transition-opacity duration-300" style={{ opacity: happy ? 0 : 1 }}>
+            <circle cx="253" cy="309" r="37" fill="#2d3fc9" fillOpacity="0.22" filter="url(#ai-soft)"/>
+            <circle cx="250" cy="304" r="36" fill="url(#ai-white)"/>
+            <circle cx="242" cy="295" r="25" fill="url(#ai-eye)"/>
+            <path d="M236 279 c1 7 3 9 10 10 c-7 1 -9 3 -10 10 c-1 -7 -3 -9 -10 -10 c7 -1 9 -3 10 -10 z" fill="#fff"/>
+            <circle cx="249" cy="302" r="3.4" fill="#fff" fillOpacity="0.8"/>
+            <circle cx="347" cy="291" r="37" fill="#2d3fc9" fillOpacity="0.22" filter="url(#ai-soft)"/>
+            <circle cx="344" cy="286" r="36" fill="url(#ai-white)"/>
+            <circle cx="336" cy="277" r="25" fill="url(#ai-eye)"/>
+            <path d="M330 261 c1 7 3 9 10 10 c-7 1 -9 3 -10 10 c-1 -7 -3 -9 -10 -10 c7 -1 9 -3 10 -10 z" fill="#fff"/>
+            <circle cx="343" cy="284" r="3.4" fill="#fff" fillOpacity="0.8"/>
+            <path d="M222 252 q16 -16 38 -12" fill="none" stroke="#3341c8" strokeOpacity="0.45" strokeWidth="7" strokeLinecap="round"/>
+            <path d="M322 232 q18 -14 40 -6" fill="none" stroke="#3341c8" strokeOpacity="0.45" strokeWidth="7" strokeLinecap="round"/>
           </g>
-        );
-      })}
+
+          {/* unwrapped: eyes closed in a smile */}
+          <g className="transition-opacity duration-300" style={{ opacity: happy ? 1 : 0 }} fill="none" stroke="#1a2386" strokeWidth="13" strokeLinecap="round">
+            <path d="M218 306 q32 -38 64 0" />
+            <path d="M312 288 q32 -38 64 0" />
+          </g>
+
+          {/* small bubbles on the sheet; they go first as you pop */}
+          <g className="transition-[opacity,scale] duration-200 ease-out" style={{ transformBox: "fill-box", transformOrigin: "center", opacity: popped >= 1 ? 0 : 1, scale: popped >= 1 ? "0.4" : "1" }}>
+          <circle cx="128" cy="136" r="46" fill="#1c1f9e" fillOpacity="0.35" filter="url(#ai-soft)" transform="translate(4 8)"/>
+          <circle cx="128" cy="136" r="46" fill="url(#ai-small)"/>
+          <path d="M100 130 A32 32 0 0 1 126 104" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round"/>
+          </g>
+          <g className="transition-[opacity,scale] duration-200 ease-out" style={{ transformBox: "fill-box", transformOrigin: "center", opacity: popped >= 2 ? 0 : 1, scale: popped >= 2 ? "0.4" : "1" }}>
+          <circle cx="210" cy="72" r="19" fill="url(#ai-small)" fillOpacity="0.9"/>
+          <path d="M199 70 A12 12 0 0 1 208 60" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"/>
+          </g>
+
+          {/* the tile's own lit edge */}
+          <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="url(#ai-edge)" strokeWidth="4"/>
+        </g>
     </svg>
   );
 }
