@@ -675,3 +675,6 @@
 @media (max-width: 420px) {
   .site-nav .sg-count { display: none; }
 }
+/* With no count to show, the label is the last thing in the pill: give it the same room on the
+   right as the star has on the left. */
+.site-nav .sg-btn:not(:has(.sg-count)) { padding-right: 14px; }
