@@ -471,8 +471,8 @@ function Row({ children, className, inner, label }: { children?: ReactNode; clas
 /** The band between sections: a strip of bubble wrap laid across the page. */
 function Band() {
   return (
-    <div aria-hidden className="band relative h-10 overflow-hidden border-b border-line">
-      <Sheet style={{ maskImage: "linear-gradient(90deg, rgb(0 0 0 / 0.55), #000 22%, #000 78%, rgb(0 0 0 / 0.55))" }} />
+    <div aria-hidden className="band relative -mt-px h-[49px] overflow-hidden">
+      <Sheet className="band-sheet" />
     </div>
   );
 }
