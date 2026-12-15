@@ -244,51 +244,103 @@ function Sheet({ className, style }: { className?: string; style?: CSSProperties
   );
 }
 
-/* The page's mark, the favicon drawn live: six bubbles on a blue tile. They pop along with the
-   button on the stage, and come back when a fresh sheet goes on. */
+/* The page's mark, the favicon drawn live: six frosted bubbles in a flower on a blue tile, with a
+   long shadow falling to the corner. They pop along with the button on the stage, outer ones first,
+   and come back when a fresh sheet goes on. */
 const ICON_DOMES = [
-  [32, 32],
-  [41.5, 15.6],
-  [51, 32],
-  [41.5, 48.4],
-  [22.5, 48.4],
-  [13, 32],
+  [228.5, 129.6, 62],
+  [363.2, 182.3, 60],
+  [349.9, 325.1, 63],
+  [211.5, 363.0, 59],
+  [137.3, 239.6, 61],
+  [258, 248, 46],
 ] as const;
+/** The one in a bluer glass, where the eye lands. */
+const ICON_ACCENT = 2;
 
 function AppIcon({ popped, className }: { popped: number; className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 64 64" className={cn("block", className)}>
+    <svg aria-hidden viewBox="0 0 512 512" className={cn("block", className)}>
       <defs>
-        <linearGradient id="bw-tile" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4f6cf0" />
-          <stop offset="1" stopColor="#2d45c4" />
+        <clipPath id="ai-t">
+          <rect width="512" height="512" rx="116" />
+        </clipPath>
+        <linearGradient id="ai-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#5d8bff" />
+          <stop offset="0.5" stopColor="#3b63f3" />
+          <stop offset="1" stopColor="#2440d4" />
+        </linearGradient>
+        <radialGradient id="ai-lt" cx="0.12" cy="0.06" r="0.8">
+          <stop offset="0" stopColor="#b8cdff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#b8cdff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="ai-w" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.5" stopColor="#e6eeff" />
+          <stop offset="1" stopColor="#b3cbff" />
+        </linearGradient>
+        <linearGradient id="ai-a" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+          <stop offset="0" stopColor="#dfe9ff" />
+          <stop offset="0.45" stopColor="#9dbcff" />
+          <stop offset="1" stopColor="#6b95ff" />
+        </linearGradient>
+        <radialGradient id="ai-v" cx="0.36" cy="0.32" r="0.72">
+          <stop offset="0.6" stopColor="#2440d4" stopOpacity="0" />
+          <stop offset="1" stopColor="#2440d4" stopOpacity="0.22" />
+        </radialGradient>
+        <linearGradient id="ai-sf" x1="0.32" y1="0.32" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.75" stopColor="#fff" stopOpacity="0.15" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="ai-m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+          <rect width="512" height="512" fill="url(#ai-sf)" />
+        </mask>
+        <linearGradient id="ai-e" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
+          <stop offset="0.2" stopColor="#fff" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.1" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="15" fill="url(#bw-tile)" />
-      <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" strokeOpacity="0.22" />
-      {/* The one by the corner was always gone. */}
-      <path d="M17.5 14.2l2.6 2 2.2-2.8 2.8 2.4M18.6 18l3.4-1 3 1.2" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-      {ICON_DOMES.map(([x, y], i) => {
-        const gone = i < popped;
-        return (
-          <g key={i}>
-            <g className="transition-[opacity,scale] duration-200 ease-out" style={{ transformBox: "fill-box", transformOrigin: "center", opacity: gone ? 0 : 1, scale: gone ? "0.5" : "1" }}>
-              <circle cx={x + 0.8} cy={y + 1.2} r={8.6} fill="#0b1650" fillOpacity={0.28} />
-              <circle cx={x} cy={y} r={8.6} fill="url(#bw-glass)" />
+      <g clipPath="url(#ai-t)">
+        <rect width="512" height="512" fill="url(#ai-bg)" />
+        <rect width="512" height="512" fill="url(#ai-lt)" />
+        {/* The long shadow: each bubble swept to the corner, fading as it goes. */}
+        <g mask="url(#ai-m)" fill="#1f3ac4" fillOpacity="0.55">
+          {ICON_DOMES.map(([x, y, r], i) => (
+            <g key={i} className="transition-opacity duration-300" style={{ opacity: i < popped ? 0 : 1 }}>
+              {Array.from({ length: 47 }, (_, k) => (
+                <circle key={k} cx={x + (k + 1) * 7} cy={y + (k + 1) * 7} r={r} />
+              ))}
             </g>
-            <path
-              d={`M${x - 4.5} ${y - 1.4}l2.6 2 2.2-2.8 2.8 2.4M${x - 3.4} ${y + 2.4}l3.4-1 3 1.2`}
-              fill="none"
-              stroke="#fff"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="transition-opacity duration-300"
-              style={{ opacity: gone ? 0.6 : 0 }}
-            />
-          </g>
-        );
-      })}
+          ))}
+        </g>
+        {ICON_DOMES.map(([x, y, r], i) => {
+          const gone = i < popped;
+          return (
+            <g key={i}>
+              <g className="transition-[opacity,scale] duration-200 ease-out" style={{ transformBox: "fill-box", transformOrigin: "center", opacity: gone ? 0 : 1, scale: gone ? "0.5" : "1" }}>
+                <circle cx={x} cy={y} r={r} fill={i === ICON_ACCENT ? "url(#ai-a)" : "url(#ai-w)"} />
+                <circle cx={x} cy={y} r={r} fill="url(#ai-v)" />
+                <path d={`M${x - r * 0.66} ${y - r * 0.02}A${r * 0.68} ${r * 0.68} 0 0 1 ${x - r * 0.08} ${y - r * 0.66}`} fill="none" stroke="#fff" strokeWidth={r * 0.13} strokeLinecap="round" opacity={0.95} />
+                <circle cx={x} cy={y} r={r - 1} fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={2} />
+              </g>
+              {/* Where it was: a flat crease. */}
+              <path
+                d={`M${x - r * 0.5} ${y - r * 0.15}l${r * 0.3} ${r * 0.24} ${r * 0.26} ${-r * 0.32} ${r * 0.32} ${r * 0.28}M${x - r * 0.38} ${y + r * 0.3}l${r * 0.4} ${-r * 0.12} ${r * 0.36} ${r * 0.14}`}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={r * 0.12}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="transition-opacity duration-300"
+                style={{ opacity: gone ? 0.65 : 0 }}
+              />
+            </g>
+          );
+        })}
+        <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="url(#ai-e)" strokeWidth="3" />
+      </g>
     </svg>
   );
 }
