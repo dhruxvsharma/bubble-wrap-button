@@ -34,6 +34,8 @@ export interface StarOnGitHubProps
   remember?: boolean;
   /** Called once the star has come back and the count has gone up. */
   onStarred?: (count: number) => void;
+  /** Something to show in the star's place at rest, such as a logo; the star draws in over it on hover. */
+  mark?: React.ReactNode;
   className?: string;
 }
 
@@ -251,6 +253,7 @@ export function StarOnGitHub({
   simulate = false,
   remember = true,
   onStarred,
+  mark,
   className,
   ...rest
 }: StarOnGitHubProps) {
@@ -854,6 +857,8 @@ export function StarOnGitHub({
         onClick={onClick}
       >
         <span aria-hidden className="sg-wash" />
+        <span className="sg-slot" data-mark={mark ? "" : undefined}>
+        {mark ? <span aria-hidden className="sg-mark">{mark}</span> : null}
         <svg ref={svgRef} aria-hidden viewBox="0 0 24 24" className="sg-icon">
           <defs>
             <radialGradient id={`sg-glow-${id}`}>
@@ -898,6 +903,7 @@ export function StarOnGitHub({
             <circle r={1.05} className="sg-nib-core" />
           </g>
         </svg>
+        </span>
         <span aria-hidden className="sg-label">
           {[...label].map((ch, i) => (
             <span key={i} className="sg-ch">{ch === " " ? " " : ch}</span>

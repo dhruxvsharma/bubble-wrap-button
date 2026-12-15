@@ -699,3 +699,25 @@
 /* Zoomed in on the button in each preview, so you can see it at this size. */
 .site-nav .nb-glyph img { scale: 1.7; transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1); }
 .site-nav .nb-row:hover .nb-glyph img { scale: 1.85; }
+
+/* The GitHub mark at rest; reach for it and it turns away as the star draws itself in. */
+.site-nav .sg-slot { position: relative; display: grid; flex: none; width: 18px; height: 18px; }
+.site-nav .sg-slot > * { grid-area: 1 / 1; }
+.site-nav .sg-mark {
+  display: grid;
+  place-items: center;
+  color: var(--sg-text-bot);
+  transition: opacity 220ms ease, scale 460ms cubic-bezier(0.3, 1.5, 0.5, 1), rotate 460ms cubic-bezier(0.3, 1.5, 0.5, 1), filter 220ms ease;
+}
+.site-nav .sg-slot[data-mark] .sg-icon { transition: opacity 240ms ease 60ms, scale 520ms cubic-bezier(0.3, 1.5, 0.5, 1) 40ms; }
+.site-nav .sg-btn[data-state="idle"]:not(:hover):not(:focus-visible) .sg-slot[data-mark] .sg-icon { opacity: 0; scale: 0.4; }
+.site-nav .sg-btn:is(:hover, :focus-visible) .sg-mark,
+.site-nav .sg-btn:not([data-state="idle"]) .sg-mark { opacity: 0; scale: 0.5; rotate: -40deg; filter: blur(2px); }
+
+/* On a phone: just the mark, in a round button. */
+@media (max-width: 480px) {
+  .site-nav .sg-label,
+  .site-nav .sg-count { display: none; }
+  .site-nav .sg-btn,
+  .site-nav .sg-btn:not(:has(.sg-count)) { width: 36px; padding: 0; gap: 0; justify-content: center; }
+}

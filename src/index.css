@@ -300,8 +300,7 @@ kbd {
 @keyframes tip-in {
   from {
     opacity: 0;
-    translate: 0 var(--tip-from, 4px);
-    scale: 0.94;
+    transform: translateY(var(--tip-from, 4px)) scale(0.94);
     filter: blur(2px);
   }
 }
@@ -1133,59 +1132,32 @@ button.pill:active {
 .group:active .try-head { translate: 0 3.2px; transition-duration: 120ms; }
 
 /* ------------------------------------------------------------------ fun tooltip */
-/* A speech bubble in the page's blue, with two little bubbles for a tail, that pops in. */
+/* A speech bubble in the page's blue: soft corners, a real tail pointing at what you're on, and it
+   grows out of that tail. */
 @keyframes tip-fun-in {
-  0% { opacity: 0; scale: 0.55; translate: 0 6px; rotate: -5deg; }
-  55% { opacity: 1; scale: 1.06; translate: 0 -1px; rotate: 1.5deg; }
-  100% { opacity: 1; scale: 1; translate: 0 0; rotate: 0deg; }
+  0% { opacity: 0; transform: translateY(6px) scale(0.82); filter: blur(3px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; }
 }
 .tip-fun {
-  transform-origin: 50% 120%;
-  animation: tip-fun-in 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  transform-origin: 50% calc(100% + 6px);
+  animation: tip-fun-in 340ms cubic-bezier(0.3, 1.35, 0.5, 1) both;
 }
-.tip-fun::before,
 .tip-fun::after {
   content: "";
   position: absolute;
-  left: calc(50% - 3px);
-  border-radius: 999px;
+  left: 50%;
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 0 0 2.5px 0;
   background: var(--accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  rotate: 45deg;
+  z-index: -1;
 }
-.tip-fun::before { bottom: -6px; width: 6px; height: 6px; }
-.tip-fun::after { bottom: -11px; left: calc(50% + 1px); width: 3px; height: 3px; }
 
 /* ------------------------------------------------------------------ author card */
-.name-ch {
-  display: inline-block;
-}
-@keyframes name-wave {
-  0% { translate: 0 0; color: inherit; }
-  35% { translate: 0 -3px; color: color-mix(in oklab, var(--accent) 80%, var(--foreground)); }
-  100% { translate: 0 0; color: inherit; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .author:hover .name-ch {
-    animation: name-wave 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
-    animation-delay: calc(var(--i) * 32ms);
-  }
-}
-/* A strip of wrap rolls out under the name. */
-.name-wrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -5px;
-  height: 5px;
-  background: radial-gradient(circle at 2.5px 2.5px, rgb(255 255 255 / 0.9) 0 0.6px, color-mix(in oklab, var(--accent) 45%, transparent) 1px 1.8px, var(--accent) 2.1px, transparent 2.4px) 0 0 / 6px 5px repeat-x;
-  clip-path: inset(0 100% 0 0);
-  opacity: 0.85;
-  transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.author:hover .name-wrap {
-  clip-path: inset(0 0 0 0);
-  transition-delay: 120ms;
-}
 /* The signature, faint at rest, written again in blue when you come over. */
 .signature {
   display: inline-block;
@@ -1205,14 +1177,30 @@ button.pill:active {
 }
 
 /* ------------------------------------------------------------------ wordmark */
-/* Letters near the pointer fill with bubbles and swell like a blister (--p, 0 to 1). Press one
-   and it pops flat, then blows back up. */
+@property --on { syntax: "<number>"; inherits: true; initial-value: 0; }
+.wordmark {
+  --x: 50%;
+  --y: 50%;
+}
+/* The pool of light on the paper, under the lens. */
+.wm-pool {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 360px;
+  height: 220px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 14%, transparent), transparent);
+  opacity: var(--on);
+  pointer-events: none;
+}
 .wm-ch {
   position: relative;
   display: inline-block;
   cursor: pointer;
-  translate: 0 calc(var(--p, 0) * -7px);
-  scale: calc(1 + var(--p, 0) * 0.05);
+  translate: 0 calc(var(--p, 0) * -5px);
+  scale: calc(1 + var(--p, 0) * 0.035);
   transform-origin: 50% 100%;
 }
 .wm-ch > span {
@@ -1220,16 +1208,32 @@ button.pill:active {
   transform-origin: 50% 100%;
 }
 .wm-base {
-  color: color-mix(in oklab, var(--foreground) calc(6% + var(--p, 0) * 5%), transparent);
+  color: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
+/* The same letters, lit: one light across the whole word, so it runs smoothly from letter to letter. */
+.wm-lit,
 .wm-fill {
   position: absolute;
   inset: 0;
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
+}
+.wm-lit {
+  background-image: radial-gradient(
+    190px circle at calc(var(--x) - var(--ox, 0px)) calc(var(--y) - var(--oy, 0px)),
+    color-mix(in oklab, var(--accent) 55%, var(--foreground)) 0%,
+    color-mix(in oklab, var(--accent) 30%, transparent) 38%,
+    transparent 72%
+  );
+  opacity: calc(var(--on) * 0.55);
+}
+/* And at the heart of the light, the letters turn to bubble wrap. */
+.wm-fill {
   background-size: 8.4px 7.3px;
-  opacity: var(--p, 0);
+  -webkit-mask-image: radial-gradient(95px circle at calc(var(--x) - var(--ox, 0px)) calc(var(--y) - var(--oy, 0px)), #000 20%, transparent 100%);
+  mask-image: radial-gradient(95px circle at calc(var(--x) - var(--ox, 0px)) calc(var(--y) - var(--oy, 0px)), #000 20%, transparent 100%);
+  opacity: var(--on);
 }
 @keyframes wm-pop {
   0% { scale: 1 1; }
@@ -1239,13 +1243,124 @@ button.pill:active {
   100% { scale: 1 1; }
 }
 @keyframes wm-gone {
-  0%, 4% { opacity: var(--p, 0); }
+  0%, 4% { opacity: 1; }
   10%, 70% { opacity: 0; }
-  100% { opacity: var(--p, 0); }
+  100% { opacity: 1; }
 }
 .wm-ch[data-popped] > span {
   animation: wm-pop 1400ms cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-.wm-ch[data-popped] .wm-fill {
+.wm-ch[data-popped] .wm-fill,
+.wm-ch[data-popped] .wm-lit {
   animation: wm-pop 1400ms cubic-bezier(0.3, 0.7, 0.4, 1), wm-gone 1400ms ease;
+}
+
+/* ------------------------------------------------------------------ the name, wrapped */
+.name-dome {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.9) 0 10%, transparent 34%),
+    radial-gradient(circle, color-mix(in oklab, var(--accent) 14%, transparent) 0 46%, color-mix(in oklab, var(--accent) 55%, transparent) 80%, color-mix(in oklab, var(--accent) 85%, white) 100%);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--accent) 60%, transparent);
+  animation: name-blow 420ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) both;
+}
+@keyframes name-blow {
+  from { scale: 0; opacity: 0; }
+}
+.name-dome-gone {
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+/* What a popped one leaves: a crease. */
+.name-dome-gone::after {
+  content: "";
+  position: absolute;
+  inset: 3px 1.5px;
+  border-top: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
+  rotate: -18deg;
+  animation: name-crease 300ms ease-out both;
+}
+@keyframes name-crease {
+  from { scale: 1.8; opacity: 0; }
+}
+.name-done {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+  translate: -4px -50%;
+  opacity: 0;
+  transition: opacity 300ms ease, translate 500ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  pointer-events: none;
+}
+.name-done-on {
+  opacity: 1;
+  translate: 0 -50%;
+}
+@media (max-width: 640px) {
+  .name-done { left: 0; top: auto; bottom: -18px; margin-left: 0; translate: 0 4px; }
+  .name-done-on { translate: 0 0; }
+}
+
+/* ------------------------------------------------------------------ featured */
+/* The label rolls up to say where it goes, the medal swings and throws off a few sparks, and
+   every so often a slow sheen crosses the pill on its own. */
+.feat-roll {
+  grid-area: 1 / 1;
+  height: 16px;
+  transition: translate 520ms cubic-bezier(0.65, 0, 0.35, 1), opacity 400ms ease;
+}
+.feat-roll-2 {
+  translate: 0 110%;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .feat:hover .feat-roll { translate: 0 -110%; opacity: 0; }
+  .feat:hover .feat-roll-2 { translate: 0 0; opacity: 1; }
+}
+.feat-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes feat-spark {
+  0% { opacity: 1; transform: rotate(calc(var(--i) * 90deg + 45deg)) translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 90deg + 45deg)) translateY(-15px) scale(0.3); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feat:hover .feat-spark { animation: feat-spark 560ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 30ms + 80ms) both; }
+}
+.feat::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, color-mix(in oklab, var(--accent) 16%, transparent), transparent);
+  translate: -120% 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feat::after { animation: feat-sheen 7s cubic-bezier(0.4, 0, 0.2, 1) 2.5s infinite; }
+}
+@keyframes feat-sheen {
+  0% { translate: -120% 0; }
+  14%, 100% { translate: 320% 0; }
 }
