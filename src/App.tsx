@@ -1026,13 +1026,8 @@ function Intro({ status, left, finish, mine }: { status: Status; left: number; f
           <Featured />
           <Status status={status} left={left} finish={finish} />
         </div>
-        <h1
-          data-reveal
-          style={d(140)}
-          className="mt-8 bg-[linear-gradient(180deg,var(--foreground)_30%,color-mix(in_oklab,var(--foreground)_62%,var(--background))),linear-gradient(90deg,transparent,transparent)] bg-clip-text pb-1 text-[42px] leading-[0.95] font-semibold tracking-[-0.052em] text-balance text-transparent sm:text-[60px]"
-        >
-          Bubble Wrap{" "}
-          <span className="bg-[linear-gradient(100deg,var(--foreground)_10%,color-mix(in_oklab,var(--accent)_75%,var(--foreground))_95%)] bg-clip-text text-transparent">Button</span>
+        <h1 data-reveal style={d(140)} className="hero-title mt-8 w-fit pb-1 text-[42px] leading-[0.95] font-semibold tracking-[-0.052em] text-balance sm:text-[60px]">
+          Bubble Wrap Button
         </h1>
         <p data-reveal style={d(220)} className="mt-5 max-w-[540px] text-[16px] leading-[26px] text-pretty text-subtle">
           A confirm button that comes wrapped. Pop three bubbles and the rest burst in a wave, the wrap comes off, and only then will it press.{" "}
