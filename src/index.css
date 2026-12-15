@@ -97,6 +97,17 @@
   --dome-crease: oklch(0.55 0.012 250 / 0.5);
   --mat: oklch(0.975 0.002 250);
   --mat-rule: oklch(0.4 0.01 255 / 0.055);
+  /* Raised things: a sheet of paper a shade lighter at the top, a hairline, a breath of shadow. */
+  --card: linear-gradient(180deg, oklch(0.995 0.001 250), oklch(0.981 0.002 250));
+  --card-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --card-edge-hi: inset 0 0 0 1px oklch(0.4 0.01 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --lift-1: 0 1px 2px rgb(16 24 40 / 0.04);
+  --lift-2: 0 1px 2px rgb(16 24 40 / 0.05), 0 12px 28px -16px rgb(16 24 40 / 0.22);
+  --chip: linear-gradient(180deg, #ffffff, oklch(0.982 0.002 250));
+  --chip-edge: inset 0 0 0 1px var(--line), 0 1px 1px rgb(16 24 40 / 0.04);
+  --chip-edge-hi: inset 0 0 0 1px oklch(0.4 0.01 255 / 0.24), 0 1px 2px rgb(16 24 40 / 0.06);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   color-scheme: light;
 }
 
@@ -129,6 +140,14 @@
   --dome-crease: oklch(0.8 0.01 255 / 0.28);
   --mat: oklch(0.175 0.004 255);
   --mat-rule: oklch(1 0 0 / 0.04);
+  --card: linear-gradient(180deg, oklch(0.215 0.005 255), oklch(0.19 0.005 255));
+  --card-edge: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.045);
+  --card-edge-hi: inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --lift-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --lift-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -14px rgb(0 0 0 / 0.7);
+  --chip: linear-gradient(180deg, oklch(0.265 0.006 255), oklch(0.235 0.006 255));
+  --chip-edge: inset 0 0 0 1px rgb(255 255 255 / 0.075), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 1px rgb(0 0 0 / 0.25);
+  --chip-edge-hi: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
@@ -144,7 +163,9 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1000px 460px at 50% -160px, color-mix(in oklab, var(--accent) 8%, transparent), transparent 72%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -477,12 +498,12 @@ input[type="range"].slider:active::-moz-range-thumb {
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] {
     opacity: 0;
-    translate: 0 14px;
-    filter: blur(6px);
+    translate: 0 10px;
+    filter: blur(5px);
     transition:
-      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
-      translate 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
-      filter 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+      opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+      translate 820ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+      filter 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
   }
   [data-reveal][data-in] {
     opacity: 1;
@@ -512,4 +533,220 @@ input[type="range"].slider:active::-moz-range-thumb {
 /* A press: things that can be pressed sink a touch. */
 @keyframes nudge-down {
   50% { translate: 0 2px; }
+}
+
+/* ------------------------------------------------------------------ surfaces */
+/* One raised material for every card, and one for every chip, so the page reads as one set. */
+.surface {
+  background: var(--card);
+  box-shadow: var(--card-edge), var(--lift-1);
+}
+.surface-link {
+  transition: box-shadow 240ms ease;
+}
+@media (hover: hover) {
+  .surface-link:hover {
+    box-shadow: var(--card-edge-hi), var(--lift-2);
+  }
+}
+
+.chip,
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--chip);
+  box-shadow: var(--chip-edge);
+  transition: color 160ms ease, box-shadow 200ms ease, scale 160ms var(--ease-out);
+}
+@media (hover: hover) {
+  .chip:hover,
+  .toggle:hover {
+    color: var(--foreground);
+    box-shadow: var(--chip-edge-hi);
+  }
+}
+.chip:active,
+.toggle:active {
+  scale: 0.96;
+}
+.chip[aria-pressed="true"] {
+  color: var(--background);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--foreground) 84%, var(--background)), var(--foreground));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+/* A switch as a pill with a small light in it, lit in the finish colour when on. */
+.toggle {
+  padding-left: 11px;
+}
+.toggle[aria-checked="true"] {
+  color: var(--foreground);
+}
+.toggle-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition: background-color 200ms ease, box-shadow 300ms ease;
+}
+.toggle[aria-checked="true"] .toggle-led {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent), 0 0 8px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* A text field in the same material, its ring in the finish colour while you type. */
+.field-input {
+  height: 30px;
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  background: var(--chip);
+  box-shadow: var(--chip-edge);
+  outline: none;
+  transition: box-shadow 200ms ease;
+}
+.field-input::placeholder {
+  color: var(--subtle);
+}
+@media (hover: hover) {
+  .field-input:hover {
+    box-shadow: var(--chip-edge-hi);
+  }
+}
+.field-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 0 3px color-mix(in oklab, var(--accent) 15%, transparent);
+}
+
+/* A segmented control: a recessed track and a raised thumb that slides between equal columns. */
+.seg-track {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), inset 0 1px 2px rgb(16 24 40 / 0.05);
+}
+.seg-thumb {
+  background: var(--chip);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.1), 0 0 0 0.5px rgb(16 24 40 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  transition: translate 380ms var(--ease-out);
+}
+.dark .seg-thumb {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* ------------------------------------------------------------------ finishes */
+/* Each finish as a bead of its own glass: a highlight up top, a glow coming through the bottom. */
+.orb {
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 34% 27%, rgb(255 255 255 / 0.92) 0 9%, rgb(255 255 255 / 0.28) 21%, transparent 44%),
+    radial-gradient(circle at 50% 118%, color-mix(in oklab, var(--c) 50%, white) 0, transparent 58%),
+    var(--c);
+  box-shadow:
+    inset 0 -2px 4px rgb(0 0 0 / 0.2),
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 1px 1.5px rgb(0 0 0 / 0.14),
+    0 3px 8px -3px color-mix(in oklab, var(--c) 70%, transparent);
+  transition: translate 240ms var(--ease-out), scale 200ms var(--ease-out);
+}
+.orb-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.orb-ring {
+  position: absolute;
+  inset: 1px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1.5px var(--foreground);
+  opacity: 0;
+  scale: 0.82;
+  transition: opacity 180ms ease, scale 300ms var(--ease-out);
+}
+.orb-btn[aria-checked="true"] .orb-ring {
+  opacity: 1;
+  scale: 1;
+}
+@media (hover: hover) {
+  .orb-btn:hover .orb {
+    translate: 0 -1px;
+  }
+  .orb-btn:hover .orb-ring {
+    opacity: 0.25;
+    scale: 1;
+  }
+  .orb-btn[aria-checked="true"]:hover .orb-ring {
+    opacity: 1;
+  }
+}
+.orb-btn:active .orb {
+  scale: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-btn[aria-checked="true"] .orb {
+    animation: orb-pick 460ms var(--ease-out);
+  }
+}
+@keyframes orb-pick {
+  30% { scale: 0.84; }
+  65% { scale: 1.06; }
+}
+
+/* The pops slider: ten domes, the ones you'll have to pop lit in the finish colour. */
+.pops-dome {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.9) 0 12%, transparent 46%), color-mix(in oklab, var(--foreground) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 13%, transparent);
+}
+.dark .pops-dome {
+  background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.2) 0 12%, transparent 46%), rgb(255 255 255 / 0.04);
+}
+.pops-dome::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.85) 0 12%, rgb(255 255 255 / 0.18) 30%, transparent 52%), var(--accent);
+  box-shadow: inset 0 -2px 3px rgb(0 0 0 / 0.2), 0 1px 3px color-mix(in oklab, var(--accent) 45%, transparent);
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 160ms ease, scale 340ms var(--ease-spring);
+  transition-delay: calc(var(--i) * 14ms);
+}
+.pops-dome[data-on]::after {
+  opacity: 1;
+  scale: 1;
+}
+.pops:focus-visible {
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .pops:hover .pops-dome:not([data-on]) {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.dark .orb {
+  box-shadow:
+    inset 0 -2px 4px rgb(0 0 0 / 0.25),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.22),
+    0 1px 1.5px rgb(0 0 0 / 0.4),
+    0 3px 8px -3px color-mix(in oklab, var(--c) 60%, transparent);
 }

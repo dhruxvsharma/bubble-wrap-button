@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { PikaIcon, type IconSvgElement } from "@pikaicons/react";
 import {
@@ -14,20 +14,18 @@ import {
   KeyboardWirelessIcon,
   LinkSlantIcon,
   LinkedinIcon,
-  MinusIcon,
   MoonIcon,
   PaintBrushIcon,
   PhoneIcon,
-  PlusIcon,
   RefreshIcon,
   SpeakerOnIcon,
-  StarIcon,
-  StarSolidIcon,
   SunIcon,
   UserIcon,
   XComIcon,
 } from "@pikaicons/core-free";
 import { BubbleWrapButton, type WrapTone } from "@/components/bubble-wrap-button";
+import { Notchbar, PanelCards, PanelFooter, PanelGrid, PanelHeader, PanelLink, PanelSplit, type NavItem } from "@/components/notchbar/notchbar";
+import "@/components/notchbar/notchbar.css";
 import { cn } from "@/lib/utils";
 
 const REPO = "https://github.com/dhruxvsharma/bubble-wrap-button";
@@ -116,38 +114,6 @@ function useCopy() {
   return [copied, copy] as const;
 }
 
-/**
- * Which section you're reading, for the header: the one that crosses a line a third of the way
- * down the screen. Above the first, or past the last, it's none.
- */
-function useActive(ids: string[]) {
-  const [active, setActive] = useState<string | null>(null);
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const line = innerHeight * 0.34;
-      const hit = ids.find((id) => {
-        const r = document.getElementById(id)?.getBoundingClientRect();
-        return r && r.top <= line && r.bottom > line;
-      });
-      setActive(hit ?? null);
-    };
-    const on = () => {
-      if (!frame) frame = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-      cancelAnimationFrame(frame);
-    };
-  }, [ids]);
-  return active;
-}
-
 /** Marks everything with data-reveal as it comes into view, once, so it can rise out of a blur. */
 function useReveal() {
   useEffect(() => {
@@ -192,7 +158,7 @@ function Icon({ icon, size = 14, className }: { icon: IconSvgElement; size?: num
 /** An icon in a small square, the way facts are marked down the page. */
 function IconBox({ icon, className }: { icon: IconSvgElement; className?: string }) {
   return (
-    <span className={cn("grid size-7 shrink-0 place-items-center rounded-[7px] border border-line bg-field text-subtle transition-[color,border-color,translate,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", className)}>
+    <span className={cn("surface grid size-8 shrink-0 place-items-center rounded-[9px] text-subtle transition-colors duration-200", className)}>
       <Icon icon={icon} size={14} />
     </span>
   );
@@ -470,7 +436,7 @@ function Section({ id, title, note, aside, children }: { id: string; title: stri
             <a
               href={`#${id}`}
               aria-label={`Link to ${title}`}
-              className="grid size-6 -translate-x-1 place-items-center rounded-md text-faint opacity-0 transition-[opacity,translate,color,background-color] duration-200 group-hover:translate-x-0 group-hover:opacity-100 hover:bg-well hover:text-foreground focus-visible:translate-x-0 focus-visible:opacity-100"
+              className="grid size-6 place-items-center rounded-md text-faint opacity-0 transition-[opacity,color,background-color] duration-200 group-hover:opacity-100 hover:bg-well hover:text-foreground focus-visible:opacity-100"
             >
               <Icon icon={LinkSlantIcon} size={13} />
             </a>
@@ -530,17 +496,9 @@ function Segmented<T extends string | number>({
 }) {
   const at = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    // Equal columns, so the thumb can slide by its own width from one choice to the next.
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="relative inline-grid shrink-0 auto-cols-fr grid-flow-col rounded-full bg-well p-[3px] shadow-[inset_0_0_0_1px_var(--line)]"
-    >
-      <span
-        aria-hidden
-        className="absolute inset-y-[3px] left-[3px] rounded-full bg-[var(--segment)] shadow-[0_1px_2px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.06)] transition-transform duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_0.5px_0_rgb(255_255_255/0.08)]"
-        style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${at * 100}%)` }}
-      />
+    // Equal columns, so the thumb slides by its own width from one choice to the next.
+    <div role="radiogroup" aria-label={label} className="seg-track relative inline-grid shrink-0 auto-cols-fr grid-flow-col rounded-full p-[3px]">
+      <span aria-hidden className="seg-thumb absolute inset-y-[3px] left-[3px] rounded-full" style={{ width: `calc((100% - 6px) / ${options.length})`, translate: `${at * 100}% 0` }} />
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -549,7 +507,7 @@ function Segmented<T extends string | number>({
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "relative h-[26px] rounded-full px-3 text-[12.5px] font-medium whitespace-nowrap tabular-nums transition-[color,scale] duration-200 active:scale-[0.94]",
+            "relative h-6 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap tabular-nums transition-colors duration-200",
             o.value === value ? "text-foreground" : "text-subtle hover:text-foreground",
           )}
         >
@@ -560,29 +518,30 @@ function Segmented<T extends string | number>({
   );
 }
 
-/** A switch. Its knob stretches while you hold it, the way a real one gives under a thumb. */
-function Switch({ id, checked, onChange, label }: { id?: string; checked: boolean; onChange: (v: boolean) => void; label: string }) {
+/** A switch as a pill with a small light in it. */
+function Toggle({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="toggle">
+      <span aria-hidden className="toggle-led" />
+      {children}
+    </button>
+  );
+}
+
+/** A finish, as a bead of its own glass. */
+function OrbButton({ finish, on, onClick, size = 18 }: { finish: Finish; on: boolean; onClick: () => void; size?: number }) {
   return (
     <button
-      id={id}
       type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "group/sw relative h-[18px] w-[30px] shrink-0 rounded-full transition-colors duration-200",
-        checked
-          ? "bg-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_86%,transparent)]"
-          : "bg-[color-mix(in_oklab,var(--foreground)_14%,transparent)] hover:bg-[color-mix(in_oklab,var(--foreground)_22%,transparent)]",
-      )}
+      role="radio"
+      aria-checked={on}
+      aria-label={`${finish.name}, ${finish.note}`}
+      onClick={onClick}
+      className="orb-btn"
+      style={{ width: size + 12, height: size + 12 }}
     >
-      <span
-        className={cn(
-          "absolute top-[2px] h-[14px] w-[14px] rounded-full bg-background shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-[left,width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-active/sw:w-[17px]",
-          checked ? "left-[14px] group-active/sw:left-[11px]" : "left-[2px]",
-        )}
-      />
+      <span aria-hidden className="orb-ring" />
+      <span aria-hidden className="orb block" style={{ "--c": finish.swatch, width: size, height: size } as CSSProperties} />
     </button>
   );
 }
@@ -724,10 +683,10 @@ function Stage({
 }) {
   const line = lineFor(status, left, finish).toLowerCase();
   return (
-    <Row label="Bubble Wrap Button, live" inner="relative grid h-[380px] place-items-center overflow-hidden sm:h-[440px]">
+    <Row label="Bubble Wrap Button, live" inner="relative grid h-[420px] place-items-center overflow-hidden pt-14 sm:h-[480px]">
       <Board />
 
-      <Note className="top-10 left-9 -rotate-[5deg]" arrow="M6 2 C 10 22, 26 32, 52 34 M44 29 L52 34 L45 39">
+      <Note className="top-[96px] left-9 -rotate-[5deg]" arrow="M6 2 C 10 22, 26 32, 52 34 M44 29 L52 34 L45 39">
         {"pop a few.\nthe rest go on their own"}
       </Note>
       <Note className="right-9 bottom-7 rotate-[4deg] flex-col-reverse items-end text-right md:flex" arrow="M54 36 C 46 18, 30 8, 8 6 M15 1 L8 6 L15 11">
@@ -751,30 +710,12 @@ function Stage({
               {line}
             </span>
           </p>
-          <div role="radiogroup" aria-label="Finish" className="flex items-center gap-px rounded-full border border-line bg-[color-mix(in_oklab,var(--field)_70%,transparent)] p-[3px] shadow-[0_1px_2px_rgb(0_0_0/0.03),0_6px_18px_-10px_rgb(20_30_50/0.18)] backdrop-blur-md">
-            {FINISHES.map((f) => {
-              const on = f.tone === finish.tone;
-              return (
-                <Tip key={f.tone} content={`${f.name} · ${f.note}`}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={`${f.name}, ${f.note}`}
-                    onClick={() => onFinish(f)}
-                    className="group grid size-[26px] place-items-center rounded-full transition-colors duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)]"
-                  >
-                    <span
-                      className={cn("block size-[9px] rounded-full transition-[box-shadow,scale] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-125 group-active:scale-90")}
-                      style={{
-                        background: f.swatch,
-                        boxShadow: on ? "0 0 0 2px var(--background), 0 0 0 3px var(--foreground)" : "inset 0 0 0 0.5px color-mix(in oklab, var(--foreground) 25%, transparent)",
-                      }}
-                    />
-                  </button>
-                </Tip>
-              );
-            })}
+          <div role="radiogroup" aria-label="Finish" className="surface flex items-center gap-0.5 rounded-full p-1">
+            {FINISHES.map((f) => (
+              <Tip key={f.tone} content={`${f.name}, ${f.note}`}>
+                <OrbButton finish={f} on={f.tone === finish.tone} onClick={() => onFinish(f)} size={16} />
+              </Tip>
+            ))}
           </div>
         </div>
       </div>
@@ -786,46 +727,40 @@ function Stage({
 function InstallChip() {
   const [copied, copy] = useCopy();
   return (
-    <Tip content={copied ? "Copied to clipboard" : "Copies the full command, registry URL and all"}>
-      <button
-        type="button"
-        onClick={() => copy(`npx shadcn@latest add ${REGISTRY}`)}
-        className="group flex h-9 items-center gap-2.5 rounded-full border border-line bg-field pr-2 pl-4 font-mono text-[12px] text-muted shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-[border-color,color,box-shadow,scale] duration-200 hover:border-[color-mix(in_oklab,var(--foreground)_24%,transparent)] hover:text-foreground hover:shadow-[0_2px_8px_-3px_rgb(0_0_0/0.12)] active:scale-[0.98]"
-      >
-        <span>
-          <span className="text-subtle">$ </span>npx shadcn add bubble-wrap-button
-        </span>
-        <span key={String(copied)} className="grid size-6 animate-[swap-in_220ms_cubic-bezier(0.16,1,0.3,1)] place-items-center rounded-full">
+    <button
+      type="button"
+      onClick={() => copy(`npx shadcn@latest add ${REGISTRY}`)}
+      className="group surface surface-link flex h-10 items-center gap-3 rounded-full pr-1.5 pl-4 font-mono text-[12px] text-muted transition-[box-shadow,color,scale] duration-200 hover:text-foreground active:scale-[0.98]"
+    >
+      <span>
+        <span className="text-faint">$ </span>npx shadcn add bubble-wrap-button
+      </span>
+      <span className="grid h-7 min-w-7 place-items-center rounded-full bg-well px-2 font-sans text-[11.5px] font-medium">
+        <span key={String(copied)} className="flex items-center gap-1 animate-[swap-in_220ms_cubic-bezier(0.22,1,0.36,1)]">
           <Icon icon={copied ? CheckTickCircleIcon : CopyIcon} size={13} className={copied ? "text-accent" : "text-subtle transition-colors group-hover:text-foreground"} />
+          {copied ? <span className="text-foreground">Copied</span> : null}
         </span>
-        <span className="sr-only">{copied ? "Copied" : "Copy the install command"}</span>
-      </button>
-    </Tip>
+      </span>
+      <span className="sr-only">{copied ? "Copied" : "Copy the install command"}</span>
+    </button>
   );
 }
 
-/** A quiet link. Its icon leans the way it takes you: down the page, or out to another site. */
+/** A quiet link. Its arrow nudges the way it takes you. */
 function Pill({ href, icon, out, children }: { href: string; icon: IconSvgElement; out?: boolean; children: ReactNode }) {
   return (
     <a
       href={href}
       {...away(href)}
-      className="group inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-muted transition-[color,background-color,scale] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)] hover:text-foreground active:scale-[0.97]"
+      className="group inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-muted transition-[color,background-color] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_5%,transparent)] hover:text-foreground"
     >
       {children}
-      <Icon
-        icon={icon}
-        size={13}
-        className={cn(
-          "text-subtle transition-[translate,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-foreground",
-          out ? "group-hover:translate-x-px group-hover:-translate-y-px" : "group-hover:translate-y-0.5",
-        )}
-      />
+      <Icon icon={icon} size={13} className={cn("text-subtle transition-[translate,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-foreground", out ? "group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]" : "group-hover:translate-y-[1.5px]")} />
     </a>
   );
 }
 
-/** The press line, as a pill: where the button's been featured. Opens the feature. */
+/** Where the button's been featured. Opens the feature. */
 const FEATURE = "https://vibrant.design/feed/azw03x8-glowing-confirm-button";
 
 function Featured() {
@@ -833,13 +768,13 @@ function Featured() {
     <a
       href={FEATURE}
       {...away(FEATURE)}
-      className="group relative inline-flex h-7 items-center gap-2 overflow-hidden rounded-full border border-line bg-field pr-2.5 pl-1 text-[12.5px] font-medium text-muted shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-[color,border-color,box-shadow,scale] duration-300 hover:border-[color-mix(in_oklab,var(--accent)_35%,transparent)] hover:text-foreground hover:shadow-[0_4px_14px_-6px_color-mix(in_oklab,var(--accent)_45%,transparent)] active:scale-[0.97]"
+      className="group surface surface-link inline-flex h-8 items-center gap-2 rounded-full pr-3 pl-1 text-[12.5px] font-medium text-muted transition-[box-shadow,color] duration-200 hover:text-foreground"
     >
-      {/* A sweep of light across it on hover. */}
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[color-mix(in_oklab,var(--accent)_14%,transparent)] to-transparent opacity-0 transition-[left,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:left-full group-hover:opacity-100" />
-      <span className="rounded-full bg-[color-mix(in_oklab,var(--accent)_12%,transparent)] px-2 py-px text-[11px] font-semibold text-accent">New</span>
-      Featured on Vibrant Design
-      <Icon icon={ArrowRightIcon} size={12} className="-rotate-45 text-subtle transition-[rotate,translate,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:rotate-0 group-hover:text-foreground" />
+      <span className="rounded-full bg-[linear-gradient(180deg,color-mix(in_oklab,var(--accent)_16%,transparent),color-mix(in_oklab,var(--accent)_9%,transparent))] px-2 py-[3px] text-[11px] leading-none font-semibold text-accent shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_16%,transparent)]">
+        Featured
+      </span>
+      on Vibrant Design
+      <Icon icon={ArrowRightIcon} size={12} className="text-subtle transition-[translate,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:text-foreground" />
     </a>
   );
 }
@@ -849,57 +784,55 @@ function TryIt() {
   return (
     <a
       href="#playground"
-      className="group inline-flex h-9 items-center gap-2 rounded-full bg-foreground pr-3 pl-4 text-[13px] font-medium text-background shadow-[0_1px_2px_rgb(0_0_0/0.12),0_6px_16px_-8px_rgb(0_0_0/0.45),inset_0_1px_0_rgb(255_255_255/0.14)] transition-[translate,box-shadow,scale] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-px hover:shadow-[0_1px_2px_rgb(0_0_0/0.12),0_10px_22px_-8px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.14)] active:translate-y-0 active:scale-[0.97]"
+      className="group relative inline-flex h-10 items-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(180deg,color-mix(in_oklab,var(--foreground)_82%,var(--background)),var(--foreground))] pr-1.5 pl-4 text-[13.5px] font-medium text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.16),inset_0_-1px_0_rgb(0_0_0/0.2),0_1px_2px_rgb(0_0_0/0.16),0_8px_20px_-10px_rgb(0_0_0/0.5)] transition-[box-shadow,scale] duration-200 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.2),0_1px_2px_rgb(0_0_0/0.18),0_12px_26px_-10px_rgb(0_0_0/0.55)] active:scale-[0.97]"
     >
-      Open the playground
-      <span className="grid size-5 place-items-center rounded-full bg-[color-mix(in_oklab,var(--background)_16%,transparent)]">
-        <Icon icon={ArrowDownIcon} size={12} className="transition-[translate] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0.5" />
+      Try it in the playground
+      <span className="grid size-7 place-items-center rounded-full bg-[color-mix(in_oklab,var(--background)_14%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
+        <Icon icon={ArrowDownIcon} size={13} className="transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-[1.5px]" />
       </span>
     </a>
   );
 }
 
-/** The name, what it is in a sentence, the way in, and the four numbers that matter. */
+/** The name, what it is in a sentence, the way in, and the numbers that matter. */
 function Intro({ status, left, finish, mine }: { status: Status; left: number; finish: Finish; mine: number }) {
   const live = status === "armed";
   const busy = status === "popping" || status === "finishing";
   const stats: { label: string; value: ReactNode; note: ReactNode; live?: boolean }[] = [
-    { label: "Size", value: "256 × 48", note: "px, at the least" },
-    { label: "Pops to open", value: "3", note: "the rest go on their own" },
-    { label: "Fresh sheet", value: "~1.6 s", note: "after each press" },
+    { label: "Pops to unlock", value: "3", note: "then the rest burst on their own" },
+    { label: "Rewraps in", value: "1.6 s", note: "after every press" },
+    { label: "Finishes", value: "6", note: "blue glass to pearl" },
     {
-      label: "Popped here",
+      label: "Popped by you",
       live: true,
       value: (
         <span className="flex items-center gap-3">
-          <span key={mine} className="tabular-nums [animation:swap-in_320ms_cubic-bezier(0.16,1,0.3,1)]">
+          <span key={mine} className="tabular-nums [animation:swap-in_320ms_cubic-bezier(0.22,1,0.36,1)]">
             {mine}
           </span>
           {mine > 0 ? (
-            <Tip content={mine > 15 ? `${mine} popped; the tally keeps fifteen` : `${mine} ${mine === 1 ? "bubble" : "bubbles"} popped by you, in fives`}>
+            <Tip content={mine > 15 ? `${mine} popped; the tally keeps fifteen` : `${mine} ${mine === 1 ? "bubble" : "bubbles"}, counted in fives`}>
               <Tally count={mine} />
             </Tip>
           ) : null}
         </span>
       ),
-      note: mine === 0 ? "go on, pop one" : "by you, this visit",
+      note: mine === 0 ? "go on, pop one up there" : "this visit, and counting",
     },
   ];
   const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
   return (
     <>
-      <Row inner="px-5 pt-10 pb-10 sm:px-8 sm:pt-12 sm:pb-12">
+      <Row inner="px-5 pt-10 pb-11 sm:px-10 sm:pt-14 sm:pb-14">
         <div data-reveal style={d(60)} className="flex flex-wrap items-center justify-between gap-3">
           <Featured />
-          <p aria-live="polite" className="flex h-7 items-center gap-2 rounded-full border border-line bg-field pr-3 pl-2.5 text-[12.5px] font-medium text-muted shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
-            <span className="relative grid size-[7px] place-items-center">
-              <span
-                className={cn(
-                  "size-[7px] rounded-full transition-colors duration-300",
-                  live ? "animate-[pulse-accent_1.4s_ease-in-out_infinite] bg-accent" : busy ? "bg-accent" : status === "fired" ? "bg-foreground" : "bg-faint",
-                )}
-              />
-            </span>
+          <p aria-live="polite" className="flex h-8 items-center gap-2 rounded-full pr-3 pl-2.5 text-[12.5px] font-medium text-subtle">
+            <span
+              className={cn(
+                "size-[7px] rounded-full transition-colors duration-300",
+                live ? "animate-[pulse-accent_1.4s_ease-in-out_infinite] bg-accent" : busy ? "bg-accent" : status === "fired" ? "bg-foreground" : "bg-faint",
+              )}
+            />
             <span className="flex h-[18px] items-start overflow-hidden">
               <span key={status + left} className="rise">
                 {lineFor(status, left, finish)}
@@ -907,33 +840,35 @@ function Intro({ status, left, finish, mine }: { status: Status; left: number; f
             </span>
           </p>
         </div>
-        <h1 data-reveal style={d(140)} className="mt-7 text-[38px] leading-[0.98] font-semibold tracking-[-0.05em] text-balance sm:text-[52px]">
+        <h1 data-reveal style={d(140)} className="mt-8 text-[42px] leading-[0.95] font-semibold tracking-[-0.052em] text-balance sm:text-[60px]">
           Bubble Wrap Button
         </h1>
-        <p data-reveal style={d(220)} className="mt-4 max-w-[520px] text-[15.5px] leading-[25px] text-pretty text-muted">
-          A confirm button under a strip of bubble wrap. Pop a few and the rest go on their own, the wrap comes off, and it’s a real button. Press it, and a fresh sheet rolls back on.
+        <p data-reveal style={d(220)} className="mt-5 max-w-[540px] text-[16px] leading-[26px] text-pretty text-muted">
+          A confirm button that comes wrapped. Pop three bubbles and the rest burst in a wave, the wrap comes off, and only then will it press.{" "}
+          <span className="text-foreground">Satisfying on purpose, and very hard to hit by accident.</span>
         </p>
-        <div data-reveal style={d(300)} className="mt-7 flex flex-wrap items-center gap-2">
+        <div data-reveal style={d(300)} className="mt-8 flex flex-wrap items-center gap-2">
           <TryIt />
           <InstallChip />
-          <Pill href={REPO} icon={ExternalLinkSquareIcon} out>
+          <Pill href={REPO} icon={ArrowRightIcon} out>
             Source
           </Pill>
         </div>
-        <ul data-reveal style={d(380)} aria-label="Built with" className="mt-8 flex flex-wrap items-center gap-1.5">
-          {["React 19", "Tailwind CSS 4", "Motion", "shadcn registry", "MIT"].map((t) => (
-            <li key={t} className="rounded-full border border-dashed border-[color-mix(in_oklab,var(--foreground)_16%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-subtle">
+        <p data-reveal style={d(380)} className="mt-9 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-subtle">
+          {["React 19", "Tailwind CSS 4", "Motion", "shadcn registry", "MIT"].map((t, i) => (
+            <span key={t} className="flex items-center gap-2.5">
+              {i > 0 ? <span aria-hidden className="size-[3px] rounded-full bg-faint" /> : null}
               {t}
-            </li>
+            </span>
           ))}
-        </ul>
+        </p>
       </Row>
       <Row label="At a glance" inner="grid grid-cols-2 sm:grid-cols-4 [&>*]:border-line max-sm:[&>*:nth-child(-n+2)]:border-b [&>*:nth-child(odd)]:border-r sm:[&>*:nth-child(2)]:border-r">
         {stats.map((s, i) => (
-          <div key={s.label} data-reveal style={d(440 + i * 60)} className="group relative px-5 py-6 transition-colors duration-300 hover:bg-[color-mix(in_oklab,var(--field)_70%,transparent)] sm:px-8">
-            <p className={cn("font-mono text-[10.5px] tracking-[0.07em] uppercase transition-colors duration-300", s.live && busy ? "text-accent" : "text-subtle")}>{s.label}</p>
-            <div className="mt-3 flex h-7 items-center text-[24px] leading-none font-semibold tracking-[-0.035em]">{s.value}</div>
-            <p className="mt-2 text-[12.5px] text-subtle">{s.note}</p>
+          <div key={s.label} data-reveal style={d(440 + i * 60)} className="relative px-5 py-6 sm:px-7">
+            <p className={cn("font-mono text-[10.5px] tracking-[0.06em] uppercase transition-colors duration-300", s.live && busy ? "text-accent" : "text-subtle")}>{s.label}</p>
+            <div className="mt-3 flex h-8 items-center text-[28px] leading-none font-semibold tracking-[-0.04em]">{s.value}</div>
+            <p className="mt-2 text-[12.5px] leading-[18px] text-subtle">{s.note}</p>
           </div>
         ))}
       </Row>
@@ -956,7 +891,7 @@ function Install() {
     <Section
       id="install"
       title="Install"
-      note="shadcn, or by hand"
+      note="one command, or three files"
       aside={
         <Segmented
           label="How to install"
@@ -1051,7 +986,7 @@ const SIZES = [12, 14, 18, 22] as const;
 const RESETS = [
   { value: 1600, label: "1.6s" },
   { value: 4000, label: "4s" },
-  { value: 0, label: "Never" },
+  { value: 0, label: "Off" },
 ];
 const DEFAULTS = {
   label: "Ship it",
@@ -1110,100 +1045,69 @@ function Measure({ width }: { width: number }) {
   );
 }
 
-/** A card of related controls, with a small heading. */
-function Group({ title, note, className, children }: { title: string; note?: ReactNode; className?: string; children: ReactNode }) {
+/** One line of the control panel: its name in a column on the left, the control beside it. */
+function Prop({ label, htmlFor, children, className }: { label: string; htmlFor?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-[14px] border border-line bg-field shadow-[0_1px_2px_rgb(0_0_0/0.03),0_8px_24px_-18px_rgb(20_30_50/0.3)]", className)}>
-      <div className="flex h-9 items-center justify-between gap-3 border-b border-line px-4">
-        <p className="font-mono text-[10.5px] tracking-[0.08em] text-subtle uppercase">{title}</p>
-        {note ? <span className="truncate text-[11.5px] text-subtle">{note}</span> : null}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Control({ label, hint, htmlFor, value, children }: { label: string; hint?: string; htmlFor?: string; value?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex min-h-[58px] items-center justify-between gap-4 px-4 py-2.5 transition-colors duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_2.5%,transparent)]">
-      <label htmlFor={htmlFor} className="min-w-0">
-        <span className="flex items-center gap-2 text-[13px] font-medium">
-          {label}
-          {value !== undefined ? (
-            <span key={String(value)} className="rounded-full bg-well px-1.5 font-mono text-[11px] font-normal text-muted tabular-nums [animation:swap-in_260ms_cubic-bezier(0.16,1,0.3,1)]">
-              {value}
-            </span>
-          ) : null}
-        </span>
-        {hint ? <span className="mt-0.5 block text-[12px] text-subtle">{hint}</span> : null}
+    <div className={cn("flex min-h-[54px] min-w-0 items-center gap-3 px-4 py-2.5 sm:px-5", className)}>
+      <label htmlFor={htmlFor} className="w-[88px] shrink-0 text-[12.5px] font-medium text-subtle">
+        {label}
       </label>
-      {children}
+      <div className="flex min-w-0 flex-1 items-center">{children}</div>
     </div>
   );
 }
 
-/** A round step button for nudging a number by one. */
-function Step({ icon, label, onClick, disabled }: { icon: IconSvgElement; label: string; onClick: () => void; disabled?: boolean }) {
+/**
+ * How many bubbles you pop before the rest go: ten domes in a row, the ones you'll have to pop
+ * lit up. Drag along them, tap one, or use the arrow keys.
+ */
+function PopsSlider({ value, onChange, max = 10 }: { value: number; onChange: (v: number) => void; max?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const held = useRef(false);
+  const at = (x: number) => {
+    const r = ref.current!.getBoundingClientRect();
+    return Math.min(max, Math.max(1, Math.ceil(((x - r.left) / r.width) * max)));
+  };
+  const keys: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
   return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="grid size-6 shrink-0 place-items-center rounded-full border border-line bg-[var(--segment)] text-muted shadow-[0_1px_2px_rgb(0_0_0/0.05)] transition-[color,border-color,scale,opacity] duration-200 hover:border-[color-mix(in_oklab,var(--foreground)_24%,transparent)] hover:text-foreground active:scale-90 disabled:opacity-35"
-    >
-      <Icon icon={icon} size={11} />
-    </button>
-  );
-}
-
-/** A row of choices as small pills: the label presets. */
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      className={cn(
-        "inline-flex h-[30px] items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.95]",
-        on
-          ? "border-foreground bg-foreground text-background shadow-[0_1px_2px_rgb(0_0_0/0.15),inset_0_1px_0_rgb(255_255_255/0.12)]"
-          : "border-line bg-[var(--segment)] text-muted shadow-[0_1px_2px_rgb(0_0_0/0.03)] hover:-translate-y-px hover:border-[color-mix(in_oklab,var(--foreground)_20%,transparent)] hover:text-foreground hover:shadow-[0_4px_10px_-6px_rgb(0_0_0/0.25)]",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** A finish to pick: a little glass pill in its colour, and its name. */
-function Swatch({ finish, on, onClick }: { finish: Finish; on: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      onClick={onClick}
-      className={cn(
-        "group flex flex-col items-center gap-2 rounded-xl border px-2 pt-3 pb-2 transition-[border-color,background-color,box-shadow,translate,scale] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96]",
-        on
-          ? "border-[color-mix(in_oklab,var(--foreground)_38%,transparent)] bg-[var(--segment)] shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_18px_-12px_rgb(0_0_0/0.35)]"
-          : "border-transparent hover:-translate-y-0.5 hover:bg-[var(--segment)] hover:shadow-[0_6px_16px_-12px_rgb(0_0_0/0.3)]",
-      )}
-    >
-      <span
-        aria-hidden
-        className="relative h-[18px] w-11 overflow-hidden rounded-full shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.25),0_2px_6px_-2px_rgb(0_0_0/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-105"
-        style={{ background: finish.swatch }}
+    <div className="flex items-center gap-3">
+      <div
+        ref={ref}
+        id="pg-pops"
+        role="slider"
+        tabIndex={0}
+        aria-label="Pops to open"
+        aria-valuemin={1}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={`${value} ${value === 1 ? "pop" : "pops"}`}
+        onPointerDown={(e) => {
+          held.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          onChange(at(e.clientX));
+        }}
+        onPointerMove={(e) => held.current && onChange(at(e.clientX))}
+        onPointerUp={() => (held.current = false)}
+        onPointerCancel={() => (held.current = false)}
+        onKeyDown={(e) => {
+          const step = keys[e.key];
+          const to = step ? value + step : e.key === "Home" ? 1 : e.key === "End" ? max : null;
+          if (to === null) return;
+          e.preventDefault();
+          onChange(Math.min(max, Math.max(1, to)));
+        }}
+        className="pops flex cursor-pointer touch-none items-center gap-[4px] rounded-full py-1.5 select-none"
       >
-        <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(255_255_255/0.45),transparent_55%,rgb(0_0_0/0.12))]" />
-        {/* Three little domes on it, the way the button carries them. */}
-        {[9, 15, 21].map((x) => (
-          <span key={x} className="absolute top-1/2 size-[5px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgb(255_255_255/0.95),rgb(255_255_255/0.25)_55%,rgb(255_255_255/0.5))]" style={{ left: x }} />
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} aria-hidden data-on={i < value || undefined} className="pops-dome" style={{ "--i": i } as CSSProperties} />
         ))}
+      </div>
+      <span className="w-5 font-mono text-[12px] text-muted tabular-nums">
+        <span key={value} className="inline-block animate-[swap-in_200ms_cubic-bezier(0.22,1,0.36,1)]">
+          {value}
+        </span>
       </span>
-      <span className={cn("text-[12px] font-medium transition-colors", on ? "text-foreground" : "text-subtle group-hover:text-foreground")}>{finish.name}</span>
-    </button>
+    </div>
   );
 }
 
@@ -1222,14 +1126,38 @@ function Playground() {
   const [log, setLog] = useState<Logged[]>([]);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [spin, setSpin] = useState(0);
+  const [stuck, setStuck] = useState(false);
   const start = useRef(performance.now());
   const next = useRef(0);
+  const pin = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const wide = useMedia("(min-width: 480px)");
   useEffect(() => {
     if (!wide && width === 384) setWidth(320);
   }, [wide, width]);
+  // The bench stays pinned at the top while you work through the controls under it.
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const el = pin.current!;
+      const box = el.parentElement!.getBoundingClientRect();
+      // Pinned: the bench's spot has gone above the top, and the controls under it are still showing.
+      setStuck(el.getBoundingClientRect().top < 0 && box.bottom > el.nextElementSibling!.clientHeight + 1);
+    };
+    const on = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => {
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const text = label.trim() || "Confirm";
   const note = (name: Logged["name"], detail?: string) =>
@@ -1268,7 +1196,7 @@ function Playground() {
     setLogOn(DEFAULTS.log);
     setLog([]);
     setToast(null);
-    // Always a fresh sheet, even when nothing else changed: the way back from "Never".
+    // Always a fresh sheet, even when nothing else changed: the way back from "Off".
     setSpin((s) => s + 1);
   };
 
@@ -1295,32 +1223,36 @@ function Playground() {
     <Section
       id="playground"
       title="Playground"
-      note="every prop, live"
+      note="change anything, watch it live"
       aside={
-        <Tip content={changed ? "Put every control back, on a fresh sheet" : "Lay a fresh sheet"}>
-          <button
-            type="button"
-            onClick={resetAll}
-            className="group inline-flex h-[30px] items-center gap-1.5 rounded-full border border-line bg-field pr-3 pl-2.5 text-[12.5px] font-medium text-muted shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-[color,border-color,scale] duration-200 hover:border-[color-mix(in_oklab,var(--foreground)_22%,transparent)] hover:text-foreground active:scale-[0.96]"
-          >
-            <span className="grid transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ transform: `rotate(${spin * -360}deg)` }}>
-              <span className="grid transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-45">
-                <Icon icon={RefreshIcon} size={13} />
-              </span>
-            </span>
-            Reset
-            {changed ? <span aria-hidden className="size-[5px] rounded-full bg-accent [animation:swap-in_260ms_cubic-bezier(0.16,1,0.3,1)]" /> : null}
-          </button>
-        </Tip>
+        <button
+          type="button"
+          onClick={resetAll}
+          className="chip group"
+          aria-label={changed ? "Reset every control, on a fresh sheet" : "Lay a fresh sheet"}
+        >
+          <span className="grid transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `rotate(${spin * -360}deg)` }}>
+            <Icon icon={RefreshIcon} size={13} />
+          </span>
+          {changed ? "Reset" : "Fresh sheet"}
+          {changed ? <span aria-hidden className="-ml-0.5 size-[5px] rounded-full bg-accent animate-[swap-in_240ms_cubic-bezier(0.22,1,0.36,1)]" /> : null}
+        </button>
       }
     >
-      {/* The bench. */}
-      <Row>
-        <div className="relative flex h-[340px] flex-col items-center justify-center overflow-hidden sm:h-[360px]" style={{ backgroundColor: "var(--mat)" }}>
+      <Row inner="relative">
+        <div ref={pin} aria-hidden className="h-px" />
+        {/* The bench: pinned while the controls scroll under it, so every change shows. */}
+        <div
+          className={cn(
+            "sticky top-0 z-20 -mt-px flex h-[290px] flex-col items-center justify-center overflow-hidden border-b border-line transition-shadow duration-300 sm:h-[330px]",
+            stuck && "shadow-[0_18px_30px_-22px_rgb(16_24_40/0.4)] dark:shadow-[0_18px_30px_-18px_rgb(0_0_0/0.8)]",
+          )}
+          style={{ backgroundColor: "var(--mat)" }}
+        >
           <Surface kind={surface} />
 
-          {/* Tools float on the bench: what it sits on, top left; what it's said, top right. */}
-          <div className="absolute top-3 left-3 z-10">
+          {/* Out of the way of the nav once the bench is pinned under it. */}
+          <div className={cn("absolute inset-x-3 z-10 flex items-start justify-between gap-3 transition-[top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]", stuck ? "top-[60px]" : "top-3")}>
             <Segmented
               label="Surface"
               value={surface}
@@ -1331,32 +1263,29 @@ function Playground() {
                 { value: "plain", label: "Plain" },
               ]}
             />
+            {logOn ? (
+              <div className="surface w-[184px] rounded-[12px] p-1 max-sm:hidden">
+                <p className="flex items-center justify-between px-2 pt-1 pb-1.5 font-mono text-[10px] tracking-[0.06em] text-subtle uppercase">
+                  Events
+                  <span className={cn("size-[5px] rounded-full transition-colors duration-300", log.length ? "bg-accent" : "bg-faint")} />
+                </p>
+                <ol aria-live="polite" aria-label="Events" className="grid gap-px font-mono text-[11px]">
+                  {log.length === 0 ? <li className="rounded-[8px] px-2 py-1 text-subtle">waiting for a pop…</li> : null}
+                  {log.map((e, i) => (
+                    <li key={e.id} className={cn("flex justify-between gap-2 rounded-[8px] px-2 py-1 animate-[drop_280ms_cubic-bezier(0.22,1,0.36,1)]", i === 0 ? "bg-well text-foreground" : "text-subtle")}>
+                      <span>
+                        {e.name}
+                        {e.detail !== undefined ? <span className="text-subtle">({e.detail})</span> : null}
+                      </span>
+                      <span className="text-subtle tabular-nums">{e.at.toFixed(1)}s</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
           </div>
-          {logOn ? (
-            <div className="absolute top-3 right-3 z-10 w-[188px] rounded-xl border border-line bg-[color-mix(in_oklab,var(--field)_82%,transparent)] p-1 shadow-[0_8px_24px_-16px_rgb(20_30_50/0.35)] backdrop-blur-md max-sm:hidden">
-              <p className="flex items-center justify-between px-2 pt-1 pb-1.5 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase">
-                Events
-                <span className={cn("size-[5px] rounded-full transition-colors duration-300", log.length ? "bg-accent" : "bg-faint")} />
-              </p>
-              <ol aria-live="polite" aria-label="Events" className="grid gap-px font-mono text-[11px]">
-                {log.length === 0 ? <li className="rounded-lg px-2 py-1 text-subtle">pop a bubble…</li> : null}
-                {log.map((e, i) => (
-                  <li
-                    key={e.id}
-                    className={cn("flex justify-between gap-2 rounded-lg px-2 py-1 animate-[drop_300ms_cubic-bezier(0.16,1,0.3,1)]", i === 0 ? "bg-well text-foreground" : "text-subtle")}
-                  >
-                    <span>
-                      {e.name}
-                      {e.detail !== undefined ? <span className="text-subtle">({e.detail})</span> : null}
-                    </span>
-                    <span className="text-subtle tabular-nums">{e.at.toFixed(1)}s</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
 
-          <div className="relative flex flex-col items-center">
+          <div className={cn("relative flex flex-col items-center transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]", stuck && "translate-y-5")}>
             <span aria-hidden className="absolute inset-x-[9%] top-[40px] h-[10px] rounded-full blur-[6px]" style={{ background: "var(--contact)" }} />
             <BubbleWrapButton
               key={spin}
@@ -1379,113 +1308,96 @@ function Playground() {
 
           <div aria-live="polite" className="absolute bottom-4 left-1/2 -translate-x-1/2">
             {toast ? (
-              <div
-                key={toast.id}
-                className="flex animate-[toast-in_420ms_cubic-bezier(0.16,1,0.3,1)] items-center gap-2 rounded-full border border-line bg-[var(--segment)] py-1.5 pr-3.5 pl-2 text-[12.5px] font-medium whitespace-nowrap text-foreground shadow-[0_8px_24px_-10px_rgb(0_0_0/0.35)]"
-              >
+              <div key={toast.id} className="surface flex animate-[toast-in_380ms_cubic-bezier(0.22,1,0.36,1)] items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 text-[12.5px] font-medium whitespace-nowrap text-foreground shadow-[var(--card-edge),var(--lift-2)]">
                 <Icon icon={CheckTickCircleIcon} size={15} className="text-accent" />
-                {text} ran
-                <span className="font-mono text-[11px] text-subtle">onClick</span>
+                {text}
+                <span className="font-mono text-[11px] font-normal text-subtle">onClick fired</span>
               </div>
             ) : null}
           </div>
         </div>
-      </Row>
 
-      {/* The controls, in cards on a well. */}
-      <Row inner="grid gap-2.5 bg-well p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3">
-        <Group title="Label" note="read through the wrap" className="sm:col-span-2">
-          <div className="flex flex-wrap items-center gap-1.5 p-3.5">
-            {PRESETS.map((p) => (
-              <Chip key={p} on={label === p} onClick={() => setLabel(p)}>
-                {p}
-              </Chip>
-            ))}
-            <label htmlFor="pg-label" className="sr-only">
-              Your own label
-            </label>
-            <input
-              id="pg-label"
-              value={PRESETS.includes(label) ? "" : label}
-              maxLength={18}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="Or type your own…"
-              className="h-[30px] w-[160px] rounded-full border border-line bg-[var(--segment)] px-3.5 text-[12.5px] shadow-[inset_0_1px_2px_rgb(0_0_0/0.04)] transition-[border-color,box-shadow,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none placeholder:text-subtle hover:border-[color-mix(in_oklab,var(--foreground)_22%,transparent)] focus-visible:w-[190px] focus-visible:border-[color-mix(in_oklab,var(--accent)_55%,transparent)] focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_16%,transparent)] focus-visible:outline-none"
-            />
-          </div>
-        </Group>
-
-        <Group title="Finish" note={finish.note} className="sm:col-span-2">
-          <div role="radiogroup" aria-label="Finish" className="grid grid-cols-3 gap-1 p-2 sm:grid-cols-6">
-            {FINISHES.map((f) => (
-              <Swatch key={f.tone} finish={f} on={tone === f.tone} onClick={() => setTone(f.tone)} />
-            ))}
-          </div>
-        </Group>
-
-        <Group title="Sheet">
-          <div className="divide-y divide-line">
-            <Control label="Pops to open" hint="Then the rest go on their own" htmlFor="pg-pops" value={pops}>
-              <div className="flex items-center gap-2">
-                <Step icon={MinusIcon} label="One fewer" onClick={() => setPops((p) => Math.max(1, p - 1))} disabled={pops <= 1} />
+        {/* The controls: one panel, a line per prop. */}
+        <div className="bg-well p-2.5 sm:p-3">
+          <div className="surface overflow-hidden rounded-[16px] [&>*+*]:border-t [&>*+*]:border-line">
+            <Prop label="Label" htmlFor="pg-label">
+              <div className="no-scrollbar -my-2 flex min-w-0 items-center gap-1.5 overflow-x-auto py-2 [mask-image:linear-gradient(90deg,#000_88%,transparent)] sm:[mask-image:none]">
+                {PRESETS.map((p) => (
+                  <button key={p} type="button" aria-pressed={label === p} onClick={() => setLabel(p)} className="chip">
+                    {p}
+                  </button>
+                ))}
                 <input
-                  id="pg-pops"
-                  type="range"
-                  min={1}
-                  max={10}
-                  step={1}
-                  value={pops}
-                  onChange={(e) => setPops(Number(e.target.value))}
-                  className="slider w-[84px]"
-                  style={{ "--fill": `${((pops - 1) / 9) * 100}%` } as CSSProperties}
+                  id="pg-label"
+                  value={PRESETS.includes(label) ? "" : label}
+                  maxLength={18}
+                  onChange={(e) => setLabel(e.target.value)}
+                  placeholder="Your own…"
+                  className="field-input w-[112px] shrink-0"
                 />
-                <Step icon={PlusIcon} label="One more" onClick={() => setPops((p) => Math.min(10, p + 1))} disabled={pops >= 10} />
               </div>
-            </Control>
-            <Control label="Bubble size" hint="The sheet fills the button">
-              <Segmented label="Bubble size" value={size} onChange={setSize} options={SIZES.map((s) => ({ value: s, label: String(s) }))} />
-            </Control>
-            <Control label="Width" hint="A width class on the button">
-              <Segmented label="Width" value={width} onChange={setWidth} options={WIDTHS.filter((w) => wide || w.value < 384).map((w) => ({ value: w.value, label: w.label }))} />
-            </Control>
-            <Control label="Fresh sheet" hint={reset === 0 ? "Stays unwrapped until Reset" : "How long after a press"}>
-              <Segmented label="Fresh sheet" value={reset} onChange={setReset} options={RESETS} />
-            </Control>
+            </Prop>
+            <Prop label="Finish">
+              <div role="radiogroup" aria-label="Finish" className="-ml-1.5 flex items-center">
+                {FINISHES.map((f) => (
+                  <OrbButton key={f.tone} finish={f} on={tone === f.tone} onClick={() => setTone(f.tone)} />
+                ))}
+              </div>
+              <span className="ml-2 min-w-0 truncate text-[12.5px] text-subtle max-[400px]:hidden">
+                <span key={tone} className="rise">
+                  <span className="font-medium text-foreground">{finish.name}</span> {finish.note}
+                </span>
+              </span>
+            </Prop>
+            <div className="grid sm:grid-cols-2 [&>*]:border-line max-sm:[&>*+*]:border-t sm:[&>*:nth-child(n+3)]:border-t sm:[&>*:nth-child(odd)]:border-r">
+              <Prop label="Pops to open" htmlFor="pg-pops">
+                <PopsSlider value={pops} onChange={setPops} />
+              </Prop>
+              <Prop label="Bubble size">
+                <Segmented label="Bubble size" value={size} onChange={setSize} options={SIZES.map((s) => ({ value: s, label: String(s) }))} />
+              </Prop>
+              <Prop label="Width">
+                <Segmented label="Width" value={width} onChange={setWidth} options={WIDTHS.filter((w) => wide || w.value < 384).map((w) => ({ value: w.value, label: w.label }))} />
+              </Prop>
+              <Prop label="Rewrap after">
+                <Segmented label="Rewrap after" value={reset} onChange={setReset} options={RESETS} />
+              </Prop>
+            </div>
+            <Prop label="Behaviour">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Toggle on={sound} onChange={setSound}>
+                  Sound
+                </Toggle>
+                <Toggle on={toastOn} onChange={setToastOn}>
+                  Toast
+                </Toggle>
+                <Toggle on={logOn} onChange={setLogOn}>
+                  Log events
+                </Toggle>
+                <Toggle on={disabled} onChange={setDisabled}>
+                  Disabled
+                </Toggle>
+              </div>
+            </Prop>
           </div>
-        </Group>
-
-        <Group title="Behaviour">
-          <div className="divide-y divide-line">
-            <Control label="Sound" hint="Pops, crinkle and a fresh sheet" htmlFor="pg-sound">
-              <Switch id="pg-sound" label="Sound" checked={sound} onChange={setSound} />
-            </Control>
-            <Control label="Toast on press" hint="What your onClick might do" htmlFor="pg-toast">
-              <Switch id="pg-toast" label="Toast on press" checked={toastOn} onChange={setToastOn} />
-            </Control>
-            <Control label="Log events" hint="onPop and onArm too" htmlFor="pg-log">
-              <Switch id="pg-log" label="Log events" checked={logOn} onChange={setLogOn} />
-            </Control>
-            <Control label="Disabled" hint="Nothing pops, nothing presses" htmlFor="pg-disabled">
-              <Switch id="pg-disabled" label="Disabled" checked={disabled} onChange={setDisabled} />
-            </Control>
-          </div>
-        </Group>
+        </div>
       </Row>
 
       {/* What you've made, as you'd write it. */}
       <Row>
-        <div className="flex h-10 items-center justify-between border-b border-line pr-2.5 pl-5 sm:pl-8">
+        <div className="flex h-11 items-center justify-between border-b border-line pr-2.5 pl-5 sm:pl-8">
           <span className="flex items-center gap-2 font-mono text-[11.5px] text-subtle">
             <Icon icon={CodeIcon} size={13} />
             ship-button.tsx
+            <span className="rounded-full bg-well px-1.5 text-[10.5px]">{props.length} props</span>
           </span>
           <CopyButton text={code} label="Copy JSX" />
         </div>
-        <pre className="overflow-x-auto px-5 py-5 font-mono text-[12.5px] leading-[21px] sm:px-8">
+        <pre className="overflow-x-auto bg-[linear-gradient(180deg,var(--well),transparent_70%)] px-5 py-5 font-mono text-[12.5px] leading-[21px] sm:px-8">
           <code>
             <span className="text-subtle">{"<"}</span>BubbleWrapButton{"\n"}
             {props.map(([k, v]) => (
-              <span key={k} className="animate-[drop_300ms_cubic-bezier(0.16,1,0.3,1)]">
+              <span key={k} className="animate-[drop_280ms_cubic-bezier(0.22,1,0.36,1)]">
                 {"  "}
                 <span className="text-accent">{k}</span>
                 {v ? <span className="text-subtle">={v}</span> : null}
@@ -1507,10 +1419,10 @@ function Playground() {
 /* ------------------------------------------------------------------ content */
 
 const STEPS: [string, string][] = [
-  ["Pop a few", "Press a bubble and it gives, then goes. Roll a thumb along the sheet to pop a row."],
-  ["The rest go on their own", "After three, every bubble left bursts in a wave from the last one you popped."],
-  ["Then it’s a real button", "The wrap comes off and the label clears. Press it to run the action."],
-  ["A fresh sheet rolls on", "A moment later a new strip, with new creases, rolls back over it."],
+  ["Pop a few", "Press a bubble and it gives, then bursts. Drag a thumb along the sheet to pop a whole row."],
+  ["The rest burst on their own", "After the third pop, every bubble left goes in a wave that ripples out from your last one."],
+  ["Now it’s a real button", "The wrap slides off and the label sharpens. Press it, and your action runs."],
+  ["A fresh sheet rolls on", "A moment later new wrap rolls back over it, creases and all, ready for next time."],
 ];
 /** Which step the button at the top of the page is on, once you're using it. */
 const AT: Partial<Record<Status, number>> = { popping: 0, finishing: 1, armed: 2, fired: 2, rewrapping: 3 };
@@ -1532,17 +1444,17 @@ const PROPS: { name: string; type: string; def?: string; text: string }[] = [
 ];
 
 const NOTES: { icon: IconSvgElement; title: string; text: ReactNode }[] = [
-  { icon: KeyboardWirelessIcon, title: "Keyboard", text: "Enter or Space pops the next bubble, left to right, the way a thumb works along a sheet. Holding the key never carries into the action." },
-  { icon: UserIcon, title: "Screen readers", text: "It’s a real button. Its name says how many bubbles are left to pop, then that it’s unwrapping, then that it’s done." },
-  { icon: SpeakerOnIcon, title: "Sound", text: "Every pop is one of seven real recordings, placed left to right where its bubble sits. Off unless you turn it on." },
-  { icon: PhoneIcon, title: "Touch", text: "Press with a finger and roll it along the sheet. Each pop is a light haptic tick, and the page holds still under it." },
-  { icon: EyeOffIcon, title: "Reduced motion", text: "No squeeze, no wave and no roll: bubbles go the moment they’re pressed, and the wrap simply fades." },
+  { icon: KeyboardWirelessIcon, title: "Keyboard", text: "Enter or Space pops the next bubble, left to right, like a thumb working along a sheet. Holding the key never carries through to the action." },
+  { icon: UserIcon, title: "Screen readers", text: "It’s a real button. Its name says how many pops are left, then that it’s unwrapping, then that it’s done." },
+  { icon: SpeakerOnIcon, title: "Sound", text: "Each pop is one of seven real recordings, panned to where its bubble sits. Off until you turn it on." },
+  { icon: PhoneIcon, title: "Touch", text: "Roll a finger along the sheet. Every pop lands with a light haptic tick, and the page holds still under you." },
+  { icon: EyeOffIcon, title: "Reduced motion", text: "No squeeze, no wave, no roll. Bubbles go the moment they’re pressed and the wrap simply fades." },
   {
     icon: PaintBrushIcon,
     title: "Finishes",
     text: (
       <>
-        Six finishes, each with its own pressed state. Retint any of them with <code className="font-mono text-[12.5px] whitespace-nowrap text-muted">--wrap-surface</code> and{" "}
+        Six, each with its own pressed state. Retint any of them with <code className="font-mono text-[12.5px] whitespace-nowrap text-muted">--wrap-surface</code> and{" "}
         <code className="font-mono text-[12.5px] whitespace-nowrap text-muted">--wrap-done</code>.
       </>
     ),
@@ -1679,7 +1591,7 @@ function HowItWorks({ status }: { status: Status }) {
   const at = hover ?? (following ? AT[status]! : auto);
 
   return (
-    <Section id="how" title="How it works" note={following ? "following the button above" : "pop the button above to drive it"}>
+    <Section id="how" title="How it works" note={following ? "following your button up top" : "four beats, about two seconds"}>
       <Row inner="bg-well p-2.5 sm:p-3">
         <ol ref={ref} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           {STEPS.map(([title, text], i) => {
@@ -1692,17 +1604,15 @@ function HowItWorks({ status }: { status: Status }) {
                 onPointerEnter={() => setHover(i)}
                 onPointerLeave={() => setHover(null)}
                 className={cn(
-                  "hiw group relative flex flex-col rounded-[14px] border bg-field p-1.5 transition-[border-color,box-shadow,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                  on
-                    ? "-translate-y-0.5 border-[color-mix(in_oklab,var(--foreground)_18%,transparent)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_14px_30px_-18px_rgb(20_30_50/0.4)]"
-                    : "border-line shadow-[0_1px_2px_rgb(0_0_0/0.03)]",
+                  "hiw surface relative flex flex-col rounded-[16px] p-1.5 transition-shadow duration-300",
+                  on && "shadow-[var(--card-edge-hi),var(--lift-2)]",
                 )}
               >
                 {/* The drawing, on its own little bench. */}
-                <div className="relative h-[116px] overflow-hidden rounded-[10px] bg-[var(--mat)] shadow-[inset_0_0_0_1px_var(--line)]">
+                <div className="relative h-[116px] overflow-hidden rounded-[11px] bg-[var(--mat)] shadow-[inset_0_0_0_1px_var(--line)]">
                   <div aria-hidden className="lattice absolute inset-0 opacity-70" style={{ maskImage: FEATHER, WebkitMaskImage: FEATHER }} />
                   <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 45% at 50% 52%, var(--pool), transparent 80%)" }} />
-                  <div className={cn("relative h-full px-1 pb-2 transition-[opacity,scale,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]", on ? "scale-[1.14] opacity-100" : "scale-[1.08] opacity-60 saturate-[0.6]")}>
+                  <div className={cn("relative h-full scale-[1.14] px-1 pb-2 transition-[opacity,filter] duration-500", on ? "opacity-100" : "opacity-55 saturate-[0.4]")}>
                     <Scene step={i} />
                   </div>
                   {/* How far through this step it is, when the section is playing on its own. */}
@@ -1717,19 +1627,13 @@ function HowItWorks({ status }: { status: Status }) {
                   </span>
                 </div>
                 <div className="px-2.5 pt-3.5 pb-3">
-                  <p className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "grid h-5 min-w-7 place-items-center rounded-full px-1.5 font-mono text-[10.5px] tabular-nums transition-colors duration-300",
-                        on ? "bg-foreground text-background" : "bg-well text-subtle",
-                      )}
-                    >
-                      0{i + 1}
-                    </span>
+                  <p className="flex items-center gap-2 font-mono text-[10.5px] text-subtle tabular-nums">
+                    <span className={cn("transition-colors duration-300", on && "text-foreground")}>0{i + 1}</span>
+                    <span aria-hidden className={cn("h-px flex-1 origin-left bg-line transition-[scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]", on ? "scale-x-100" : "scale-x-[0.35]")} />
                     {on && following ? <span className="size-[5px] animate-[pulse-accent_1.4s_ease-in-out_infinite] rounded-full bg-accent" /> : null}
                   </p>
                   <h3 className={cn("mt-2.5 text-[14px] leading-[19px] font-semibold tracking-[-0.015em] text-balance transition-colors duration-300", on ? "text-foreground" : "text-muted")}>{title}</h3>
-                  <p className="mt-1 text-[12.5px] leading-[19px] text-pretty text-subtle">{text}</p>
+                  <p className="mt-1.5 text-[12.5px] leading-[19px] text-pretty text-subtle">{text}</p>
                 </div>
               </li>
             );
@@ -1742,7 +1646,7 @@ function HowItWorks({ status }: { status: Status }) {
 
 function Api() {
   return (
-    <Section id="api" title="API" note={`${PROPS.length} props`} aside={<code className="font-mono text-[12px] text-subtle">BubbleWrapButtonProps</code>}>
+    <Section id="api" title="API" note={`${PROPS.length} props, all optional`} aside={<code className="font-mono text-[12px] text-subtle">BubbleWrapButtonProps</code>}>
       <Row inner="divide-y divide-line">
         {PROPS.map((p) => (
           <div
@@ -1769,22 +1673,19 @@ function Api() {
 
 function Notes() {
   return (
-    <Section id="notes" title="Good to know">
+    <Section id="notes" title="The details" note="the parts you don’t see">
       <Row inner="grid sm:grid-cols-2">
         {NOTES.map((n, i) => (
           <div
             key={n.title}
             className={cn(
-              "group flex gap-4 border-line px-5 py-6 transition-colors duration-200 hover:bg-[color-mix(in_oklab,var(--field)_60%,transparent)] sm:px-8",
+              "group flex gap-4 border-line px-5 py-6 sm:px-8",
               i < NOTES.length - 1 && "border-b",
               i >= NOTES.length - 2 && "sm:border-b-0",
               i % 2 === 0 && "sm:border-r",
             )}
           >
-            <IconBox
-              icon={n.icon}
-              className="group-hover:-translate-y-0.5 group-hover:border-[color-mix(in_oklab,var(--accent)_30%,transparent)] group-hover:text-accent group-hover:shadow-[0_3px_8px_-4px_color-mix(in_oklab,var(--accent)_50%,transparent)]"
-            />
+            <IconBox icon={n.icon} className="group-hover:text-foreground" />
             <div>
               <h3 className="text-[14px] leading-7 font-semibold tracking-[-0.015em]">{n.title}</h3>
               <p className="mt-0.5 text-[13.5px] leading-[21px] text-subtle">{n.text}</p>
@@ -1856,83 +1757,77 @@ function Wordmark() {
 
 /** Other things I've made, with their link-preview pictures. */
 const ALSO = [
-  { name: "Safety Match", href: "https://safety-match.vercel.app", image: "https://safety-match.vercel.app/og.png", text: "A button you strike before it works." },
-  { name: "Tamper Seal", href: "https://tamper-seal-button.vercel.app", image: "https://tamper-seal-button.vercel.app/og.png", text: "A button sealed shut until you peel it." },
-  { name: "Notchbar", href: "https://notchbar-kappa.vercel.app", image: "https://notchbar-kappa.vercel.app/og.png", text: "A navbar that hangs from the top of the page." },
+  { name: "Safety Match", kind: "Button", href: "https://safety-match.vercel.app", image: "https://safety-match.vercel.app/og.png", text: "Strike it along the box before it works." },
+  { name: "Tamper Seal", kind: "Button", href: "https://tamper-seal-button.vercel.app", image: "https://tamper-seal-button.vercel.app/og.png", text: "Sealed shut until you peel the tape." },
+  { name: "Notchbar", kind: "Navbar", href: "https://notchbar-kappa.vercel.app", image: "https://notchbar-kappa.vercel.app/og.png", text: "The tab hanging at the top of this page." },
 ];
 
-/** Who made it: a card with a face, a line about me, and where to find me. */
+const SOCIALS = [
+  { href: X, icon: XComIcon, label: "X" },
+  { href: "https://github.com/dhruxvsharma", icon: GithubIcon, label: "GitHub" },
+  { href: LINKEDIN, icon: LinkedinIcon, label: "LinkedIn" },
+];
+
+/** Who made it: a face, a line, where to find me, and a signature. */
 function AuthorCard() {
   return (
-    <div className="group/card relative flex flex-col justify-between gap-6 overflow-hidden rounded-[14px] border border-line bg-field p-5 shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-[box-shadow,border-color] duration-500 hover:border-[color-mix(in_oklab,var(--foreground)_16%,transparent)] hover:shadow-[0_18px_40px_-26px_rgb(20_30_50/0.45)] sm:row-span-2">
+    <div className="surface relative overflow-hidden rounded-[18px] p-5 sm:p-6">
       {/* A patch of wrap in the corner, as on the stage. */}
-      <div aria-hidden className="lattice absolute -top-6 -right-6 size-40 opacity-80" style={{ maskImage: "radial-gradient(circle at 100% 0, #000, transparent 70%)", WebkitMaskImage: "radial-gradient(circle at 100% 0, #000, transparent 70%)" }} />
-      <div className="relative">
-        <p className="font-mono text-[10.5px] tracking-[0.08em] text-subtle uppercase">Crafted by</p>
-        <div className="mt-4 flex items-center gap-3">
-          <img
-            src="https://github.com/dhruxvsharma.png?size=96"
-            alt=""
-            width={44}
-            height={44}
-            loading="lazy"
-            className="size-11 rounded-full bg-well shadow-[0_0_0_2px_var(--field),0_0_0_3px_var(--line)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/card:-rotate-6 group-hover/card:scale-105"
-          />
-          <div>
-            <p className="text-[15px] font-semibold tracking-[-0.02em]">Dhruv Sharma</p>
-            <a href={X} {...away(X)} className="font-mono text-[12px] text-subtle transition-colors hover:text-foreground">
-              @dhruxvsharma
-            </a>
-          </div>
-        </div>
-        <p className="mt-4 max-w-[30ch] text-[13.5px] leading-[21px] text-pretty text-muted">
-          Designer studying UX and interaction design, building interfaces that feel like real objects.
-        </p>
+      <div
+        aria-hidden
+        className="lattice absolute -top-8 -right-8 h-44 w-72 opacity-90"
+        style={{ maskImage: "radial-gradient(ellipse at 100% 0, #000, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 100% 0, #000, transparent 70%)" }}
+      />
+      <div className="relative flex items-start justify-between">
+        <p className="font-mono text-[10.5px] tracking-[0.06em] text-subtle uppercase">Made by</p>
+        <span aria-hidden className="-mt-1 -rotate-[5deg] font-hand text-[28px] leading-none font-medium text-[color-mix(in_oklab,var(--foreground)_32%,transparent)]">
+          Dhruv
+        </span>
       </div>
-      <div className="relative flex items-end justify-between gap-3">
+      <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-4">
+        <img
+          src="https://github.com/dhruxvsharma.png?size=112"
+          alt=""
+          width={52}
+          height={52}
+          loading="lazy"
+          className="size-[52px] rounded-full bg-well shadow-[0_0_0_3px_var(--field),0_0_0_4px_var(--line),0_6px_16px_-6px_rgb(16_24_40/0.3)]"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[17px] leading-6 font-semibold tracking-[-0.025em]">Dhruv Sharma</p>
+          <p className="text-[13.5px] leading-5 text-subtle">Product designer who builds real interfaces, with a soft spot for ones you can feel.</p>
+        </div>
         <div className="flex items-center gap-1.5">
-          {[
-            { href: X, icon: XComIcon, label: "X" },
-            { href: "https://github.com/dhruxvsharma", icon: GithubIcon, label: "GitHub" },
-            { href: LINKEDIN, icon: LinkedinIcon, label: "LinkedIn" },
-          ].map((s) => (
+          {SOCIALS.map((s) => (
             <Tip key={s.label} content={s.label}>
-              <a
-                href={s.href}
-                {...away(s.href)}
-                aria-label={s.label}
-                className="grid size-8 place-items-center rounded-full border border-line bg-[var(--segment)] text-muted shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[color,border-color,translate,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[color-mix(in_oklab,var(--foreground)_22%,transparent)] hover:text-foreground hover:shadow-[0_6px_14px_-8px_rgb(0_0_0/0.35)]"
-              >
-                <Icon icon={s.icon} size={14} />
+              <a href={s.href} {...away(s.href)} aria-label={s.label} className="chip w-9 justify-center !px-0 !h-9">
+                <Icon icon={s.icon} size={15} />
               </a>
             </Tip>
           ))}
         </div>
-        <span aria-hidden className="origin-bottom-right -rotate-[5deg] font-hand text-[30px] leading-none font-medium text-muted">
-          Dhruv
-        </span>
       </div>
     </div>
   );
 }
 
-/** One of the other buttons: its picture, which leans in a little under the pointer. */
-function AlsoCard({ name, href, image, text }: (typeof ALSO)[number]) {
+/** Another thing I've made, with its link-preview picture. */
+function AlsoCard({ name, kind, href, image, text }: (typeof ALSO)[number]) {
   return (
-    <a
-      href={href}
-      {...away(href)}
-      className="group/also flex items-center gap-3.5 rounded-[14px] border border-line bg-field p-2 pr-4 shadow-[0_1px_2px_rgb(0_0_0/0.03)] transition-[border-color,box-shadow,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[color-mix(in_oklab,var(--foreground)_16%,transparent)] hover:shadow-[0_18px_36px_-24px_rgb(20_30_50/0.5)]"
-    >
-      <span className="relative block aspect-[1200/630] w-[112px] shrink-0 overflow-hidden rounded-[9px] bg-well shadow-[inset_0_0_0_1px_var(--line)]">
-        <img src={image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/also:scale-[1.06]" />
+    <a href={href} {...away(href)} className="group/also surface surface-link flex flex-col rounded-[16px] p-1.5">
+      <span className="relative block aspect-[1200/630] overflow-hidden rounded-[11px] bg-well shadow-[inset_0_0_0_1px_var(--line)]">
+        <img src={image} alt="" loading="lazy" className="size-full object-cover transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/also:scale-[1.03]" />
+        <span aria-hidden className="absolute inset-0 rounded-[11px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[13.5px] font-semibold tracking-[-0.015em]">
-          {name}
-          <Icon icon={ArrowRightIcon} size={12} className="-rotate-45 text-subtle transition-[rotate,translate,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/also:translate-x-0.5 group-hover/also:rotate-0 group-hover/also:text-foreground" />
+      <span className="flex items-start justify-between gap-2 px-2.5 pt-3 pb-2.5">
+        <span className="min-w-0">
+          <span className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.015em]">
+            {name}
+            <span className="rounded-full bg-well px-1.5 py-px font-mono text-[10px] font-normal text-subtle">{kind}</span>
+          </span>
+          <span className="mt-1 block text-[12.5px] leading-[18px] text-subtle">{text}</span>
         </span>
-        <span className="mt-0.5 block text-[12.5px] leading-[18px] text-subtle">{text}</span>
+        <Icon icon={ArrowRightIcon} size={13} className="mt-1 text-faint transition-[translate,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/also:translate-x-0.5 group-hover/also:text-foreground" />
       </span>
     </a>
   );
@@ -1941,12 +1836,18 @@ function AlsoCard({ name, href, image, text }: (typeof ALSO)[number]) {
 function Footer() {
   return (
     <footer>
-      <Row inner="grid gap-2.5 bg-well p-2.5 sm:grid-cols-2 sm:gap-3 sm:p-3">
-        <AuthorCard />
-        <div className="grid gap-2.5 sm:gap-3">
-          <p className="px-1 pt-1 font-mono text-[10.5px] tracking-[0.08em] text-subtle uppercase">Also by me</p>
-          {ALSO.map((a) => (
-            <AlsoCard key={a.name} {...a} />
+      <Row inner="grid gap-2.5 bg-well p-2.5 sm:gap-3 sm:p-3">
+        <div data-reveal>
+          <AuthorCard />
+        </div>
+        <p data-reveal className="px-2 pt-3 font-mono text-[10.5px] tracking-[0.06em] text-subtle uppercase">
+          More from me
+        </p>
+        <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+          {ALSO.map((a, i) => (
+            <div key={a.name} data-reveal style={{ "--d": `${i * 70}ms` } as CSSProperties}>
+              <AlsoCard {...a} />
+            </div>
           ))}
         </div>
       </Row>
@@ -1962,14 +1863,9 @@ function Footer() {
           <span>Screen readers</span>
           <span>Reduced motion</span>
         </Cell>
-        <Cell label="Feedback" className="max-sm:col-span-2">
+        <Cell label="Say hello" className="max-sm:col-span-2">
           <FLink href={`${REPO}/issues`}>Open an issue</FLink>
-          <span className="font-sans text-[13px] text-subtle">
-            or ask on{" "}
-            <a href={X} {...away(X)} className="underline decoration-line underline-offset-4 transition-[text-decoration-color,color] duration-200 hover:text-foreground hover:decoration-[var(--accent)]">
-              X
-            </a>
-          </span>
+          <FLink href={X}>Message me on X</FLink>
         </Cell>
       </Row>
       {/* Press: the badge exactly as Vibrant Design issues it, a plain link at its own size. */}
@@ -1987,14 +1883,14 @@ function Footer() {
       <Row className="border-b-0">
         <Wordmark />
         <div className="flex h-12 items-center justify-between border-t border-line px-5 text-[12.5px] text-subtle sm:px-8">
-          <span>© 2026 Dhruv Sharma</span>
+          <span>© 2026 Dhruv Sharma · MIT licensed</span>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0 })}
-            className="group inline-flex items-center gap-1.5 rounded-md px-2 py-1 transition-[color,background-color,scale] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)] hover:text-foreground active:scale-[0.97]"
+            className="group inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition-[color,background-color] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_5%,transparent)] hover:text-foreground"
           >
             Back to top
-            <Icon icon={ArrowUpIcon} size={12} className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5" />
+            <Icon icon={ArrowUpIcon} size={12} className="transition-[translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-[1.5px]" />
           </button>
         </div>
       </Row>
@@ -2026,212 +1922,76 @@ function useStars() {
   return stars;
 }
 
-/** Star on GitHub, with the count. The star fills in when you reach for it. */
-function StarLink() {
+/** The site's links, so anything that leaves the page opens in a new tab. */
+function SiteLink(props: ComponentProps<"a"> & { href: string }) {
+  return <a {...props} {...away(props.href)} />;
+}
+
+const NAV: NavItem[] = [
+  { label: "Install", href: "#install" },
+  { label: "Playground", href: "#playground" },
+  { label: "How it works", href: "#how" },
+  { label: "API", href: "#api" },
+  {
+    label: "More",
+    width: "35rem",
+    panel: () => (
+      <>
+        <PanelSplit
+          leftWidth="20rem"
+          left={
+            <>
+              <PanelHeader title="More buttons" aside="by me" />
+              <PanelCards items={ALSO.map((a) => ({ href: a.href, title: a.name, text: a.text, icon: <img src={a.image} alt="" /> }))} />
+            </>
+          }
+          right={
+            <PanelGrid
+              title="Elsewhere"
+              links={[
+                { href: REPO, label: "Source" },
+                { href: REGISTRY, label: "Registry" },
+                { href: `${REPO}/issues`, label: "Issues" },
+                { href: `${REPO}/releases`, label: "Releases" },
+                { href: X, label: "X" },
+                { href: LINKEDIN, label: "LinkedIn" },
+              ]}
+            />
+          }
+        />
+        <PanelFooter>
+          <span>Featured on Vibrant Design</span>
+          <PanelLink href={FEATURE}>Read the feature</PanelLink>
+        </PanelFooter>
+      </>
+    ),
+    mobile: [...ALSO.map((a) => ({ label: a.name, href: a.href, meta: a.kind })), { label: "Source on GitHub", href: REPO }],
+  },
+];
+
+/**
+ * Notchbar, my navbar, dressed for this page: a tab hanging from the top edge, paper while
+ * you're at the top and glass once you scroll. The mark pops along with the stage button.
+ */
+function SiteNav({ popped, dark, toggle }: { popped: number; dark: boolean; toggle: (e: MouseEvent) => void }) {
   const stars = useStars();
   return (
-    <Tip side="bottom" content="Star the repo on GitHub">
-      <a
-        href={REPO}
-        {...away(REPO)}
-        className="group flex h-[34px] items-center gap-2 rounded-full border border-line bg-field pr-[5px] pl-3 text-[12.5px] shadow-[0_1px_2px_rgb(0_0_0/0.03)] font-medium text-muted transition-[color,border-color,box-shadow,scale] duration-200 hover:border-[color-mix(in_oklab,var(--foreground)_22%,transparent)] hover:text-foreground hover:shadow-[0_2px_8px_-3px_rgb(0_0_0/0.14)] active:scale-[0.97]"
-      >
-        <Icon icon={GithubIcon} size={14} />
-        <span className="whitespace-nowrap">
-          <span className="max-sm:hidden">Star on GitHub</span>
-          <span className="sm:hidden">Star</span>
-        </span>
-        <span className="flex h-6 items-center gap-1 rounded-full bg-well pr-2 pl-1.5 font-mono text-[11.5px] tabular-nums">
-          <span className="relative grid size-3.5 place-items-center">
-            <Icon icon={StarIcon} size={13} className="transition-[opacity,scale] duration-300 group-hover:scale-50 group-hover:opacity-0" />
-            <Icon
-              icon={StarSolidIcon}
-              size={13}
-              className="absolute scale-50 text-accent opacity-0 transition-[opacity,scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-100 group-hover:opacity-100"
-            />
+    <Notchbar
+      className="site-nav"
+      brand={{ name: "Bubble Wrap", href: "#top", label: "Bubble Wrap Button, back to the top", mark: <AppIcon popped={popped} className="nb-site-mark" /> }}
+      items={NAV}
+      linkComponent={SiteLink}
+      accent="var(--accent)"
+      maxWidth={768}
+      extra={
+        <button type="button" onClick={toggle} aria-label={dark ? "Switch to light" : "Switch to dark"} className="nb-icon-btn">
+          <span key={String(dark)} className="grid animate-[swap-in_240ms_cubic-bezier(0.22,1,0.36,1)]">
+            <Icon icon={dark ? SunIcon : MoonIcon} size={16} />
           </span>
-          {stars ? <span>{stars.toLocaleString("en")}</span> : null}
-        </span>
-      </a>
-    </Tip>
-  );
-}
-
-const NAV = [
-  { id: "install", label: "Install" },
-  { id: "playground", label: "Playground" },
-  { id: "how", label: "How it works" },
-  { id: "api", label: "API" },
-];
-const NAV_IDS = NAV.map((n) => n.id);
-
-/**
- * The section tabs, in a recessed track. A raised thumb sits under the section you're reading
- * and slides as you go; a fainter one follows the pointer. A tab you click takes the thumb at
- * once and holds it while the page scrolls there, so it doesn't flicker through what's between.
- */
-function Tabs() {
-  const active = useActive(NAV_IDS);
-  const links = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const [over, setOver] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [spots, setSpots] = useState<Record<string, { left: number; width: number }>>({});
-  const timer = useRef<number | undefined>(undefined);
-  const current = chosen ?? active;
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const next: Record<string, { left: number; width: number }> = {};
-      for (const n of NAV) {
-        const el = links.current[n.id];
-        if (el) next[n.id] = { left: el.offsetLeft, width: el.offsetWidth };
+        </button>
       }
-      setSpots(next);
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-    addEventListener("resize", measure);
-    return () => removeEventListener("resize", measure);
-  }, []);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const thumb = current ? spots[current] : undefined;
-  const ghost = over && over !== current ? spots[over] : undefined;
-
-  return (
-    <nav aria-label="Sections" onPointerLeave={() => setOver(null)} className="relative flex items-center rounded-full bg-well p-[3px] shadow-[inset_0_0_0_1px_var(--line)] max-sm:hidden">
-      <span
-        aria-hidden
-        className={cn(
-          "absolute top-[3px] bottom-[3px] rounded-full bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)] transition-[left,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          ghost ? "opacity-100" : "opacity-0",
-        )}
-        style={ghost ?? (thumb ? thumb : undefined)}
-      />
-      <span
-        aria-hidden
-        className={cn(
-          "absolute top-[3px] bottom-[3px] rounded-full bg-[var(--segment)] shadow-[0_1px_2px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.07)] transition-[left,width,opacity,scale] duration-[460ms] ease-[cubic-bezier(0.16,1,0.3,1)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_0.5px_0_rgb(255_255_255/0.08)]",
-          thumb ? "scale-100 opacity-100" : "scale-90 opacity-0",
-        )}
-        style={thumb ?? (spots.install ? { left: spots.install.left, width: spots.install.width } : undefined)}
-      />
-      {NAV.map((n) => {
-        const on = current === n.id;
-        return (
-          <a
-            key={n.id}
-            ref={(el) => {
-              links.current[n.id] = el;
-            }}
-            href={`#${n.id}`}
-            onPointerEnter={() => setOver(n.id)}
-            onClick={() => {
-              setChosen(n.id);
-              window.clearTimeout(timer.current);
-              timer.current = window.setTimeout(() => setChosen(null), 900);
-            }}
-            aria-current={active === n.id ? "location" : undefined}
-            className={cn(
-              "relative flex h-[30px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-[color,scale] duration-200 active:scale-[0.96]",
-              on ? "text-foreground" : "text-subtle hover:text-foreground",
-            )}
-          >
-            {/* The section you're in carries a small bead in the button's colour. */}
-            <span aria-hidden className={cn("size-[5px] rounded-full bg-accent transition-[opacity,scale,margin] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]", on ? "scale-100 opacity-100" : "-mr-[11px] scale-0 opacity-0")} />
-            {n.label}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
-/**
- * The bar: the mark on the left, the sections in the middle, the star and the theme on the
- * right. It sits clear on the paper at the top and turns to frosted glass once you scroll, and a
- * strip of tiny bubbles along its foot pops flat as you read down the page.
- */
-function Header({ popped, dark, toggle }: { popped: number; dark: boolean; toggle: (e: MouseEvent) => void }) {
-  const bar = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-
-  // How far down the page you are, written straight to the bar so scrolling never re-renders.
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const room = document.documentElement.scrollHeight - innerHeight;
-      const p = room > 0 ? Math.min(1, Math.max(0, scrollY / room)) : 0;
-      bar.current?.style.setProperty("--p", p.toFixed(4));
-      setScrolled(scrollY > 8);
-    };
-    const on = () => {
-      if (!frame) frame = requestAnimationFrame(read);
-    };
-    read();
-    addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-    return () => {
-      removeEventListener("scroll", on);
-      removeEventListener("resize", on);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const beads = "radial-gradient(circle at 3px 2px, color-mix(in oklab, var(--foreground) 22%, transparent) 0 1.1px, transparent 1.5px)";
-  const flat = "linear-gradient(90deg, transparent 1px, color-mix(in oklab, var(--foreground) 30%, transparent) 1px 5px, transparent 5px)";
-
-  return (
-    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-2.5 sm:pt-3">
-      <div
-        ref={bar}
-        className={cn(
-          "pointer-events-auto relative mx-auto grid h-[50px] max-w-[768px] grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full border px-[7px] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow,max-width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [--p:0]",
-          scrolled
-            ? "max-w-[740px] border-[color-mix(in_oklab,var(--foreground)_10%,transparent)] bg-[color-mix(in_oklab,var(--field)_78%,transparent)] shadow-[0_1px_1px_rgb(0_0_0/0.03),0_10px_28px_-14px_rgb(20_30_50/0.28),inset_0_1px_0_rgb(255_255_255/0.6)] dark:shadow-[0_1px_1px_rgb(0_0_0/0.3),0_12px_32px_-12px_rgb(0_0_0/0.75),inset_0_1px_0_rgb(255_255_255/0.05)]"
-            : "border-transparent bg-transparent",
-        )}
-      >
-        <Tip side="bottom" content="Back to the top" className="justify-self-start">
-          <a
-            href="#top"
-            aria-label="Bubble Wrap Button, back to the top"
-            className="group flex h-9 items-center gap-2 rounded-full pr-3 pl-[3px] text-[13.5px] font-semibold tracking-[-0.03em] transition-[background-color,scale] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_5%,transparent)] active:scale-[0.97]"
-          >
-            <AppIcon
-              popped={popped}
-              className="size-[30px] rounded-[9px] drop-shadow-[0_1px_1.5px_rgb(20_30_80/0.25)] transition-[rotate,scale] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-[10deg] group-hover:scale-[1.06]"
-            />
-            <span className="max-[400px]:sr-only sm:max-md:sr-only">Bubble Wrap</span>
-          </a>
-        </Tip>
-
-        <Tabs />
-
-        <div className="col-start-3 flex items-center gap-1 justify-self-end">
-          <StarLink />
-          <Tip side="bottom" content={dark ? "Light mode" : "Dark mode"}>
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={dark ? "Switch to light" : "Switch to dark"}
-              className="group grid size-9 place-items-center rounded-full text-subtle transition-[color,background-color,scale] duration-200 hover:bg-[color-mix(in_oklab,var(--foreground)_6%,transparent)] hover:text-foreground active:scale-90"
-            >
-              <span key={String(dark)} className="grid animate-[swap-in_260ms_cubic-bezier(0.16,1,0.3,1)]">
-                <Icon icon={dark ? SunIcon : MoonIcon} size={16} className={cn("transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]", dark ? "group-hover:rotate-45" : "group-hover:-rotate-[18deg]")} />
-              </span>
-            </button>
-          </Tip>
-        </div>
-
-        {/* How far down the page you've read: a strip of bubbles along the bar's foot, popped flat behind you. */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-8 -bottom-[3px] h-[4px] transition-opacity duration-300" style={{ opacity: scrolled ? 1 : 0 }}>
-          <span className="absolute inset-0" style={{ backgroundImage: beads, backgroundSize: "6px 4px", maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)", clipPath: "inset(0 0 0 calc(var(--p) * 100%))" }} />
-          <span className="absolute inset-x-0 top-[1.5px] h-px" style={{ backgroundImage: flat, backgroundSize: "6px 1px", clipPath: "inset(0 calc(100% - var(--p) * 100%) 0 0)" }} />
-        </span>
-      </div>
-    </header>
+      cta={{ label: "Star on GitHub", href: REPO, target: "_blank", rel: "noopener noreferrer", badge: stars ? stars.toLocaleString("en") : undefined }}
+    />
   );
 }
 
@@ -2270,7 +2030,7 @@ export function App() {
   return (
     <div className="min-h-dvh">
       <BubbleDefs />
-      <Header popped={popped} dark={dark} toggle={toggle} />
+      <SiteNav popped={popped} dark={dark} toggle={toggle} />
       <div className="relative">
         {/* The column's rails, ruled. */}
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-full max-w-[768px] -translate-x-1/2 max-sm:hidden">
