@@ -1699,6 +1699,18 @@ function Footer() {
           <span className="mt-1 w-fit border-t border-line pt-1.5 text-[10.5px] tracking-[0.07em] uppercase">Dhruv Sharma</span>
         </Cell>
       </Row>
+      {/* Press: the badge exactly as Vibrant Design issues it, a plain link at its own size. */}
+      <Row inner="flex justify-center py-6">
+        <a href="https://vibrant.design/feed/azw03x8-glowing-confirm-button" target="_blank" title="Featured on Vibrant Design">
+          <img
+            src="https://vibrant.design/badges/brand-blue.svg"
+            alt="Featured on Vibrant Design"
+            width="192"
+            height="54"
+            style={{ width: "192px", height: "54px" }}
+          />
+        </a>
+      </Row>
       <Row className="border-b-0">
         <Wordmark />
         <div className="flex h-12 items-center justify-between border-t border-line px-5 text-[12.5px] text-subtle sm:px-8">
