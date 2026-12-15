@@ -4,7 +4,7 @@ import { PikaIcon, type IconSvgElement } from "@pikaicons/react";
 import {
   ArrowUpIcon,
   ArrowRightIcon,
-  GridDashboardCircleIcon,
+  WaterDropletIcon,
   AlertCircleIcon,
   ChatIcon,
   Package01Icon,
@@ -1685,17 +1685,16 @@ const TARGET = MINI.reduce((best, p) => (Math.hypot(p.x - 58, p.y - 50.5) < Math
 
 const crease = (x: number, y: number) => `M${x - 1.5} ${y - 0.5}l1 .8.8-1.1 1.1 1M${x - 1.1} ${y + 1}l1.4-.4 1.1.5`;
 
-function MiniButton({ children, clear }: { children?: ReactNode; clear?: boolean }) {
+function MiniButton({ children, clear, label = "Delete" }: { children?: ReactNode; clear?: boolean; label?: string }) {
   return (
     <g>
       <rect x="40" y="40" width="100" height="22" rx="6" style={{ fill: "var(--accent)" }} />
       <rect x="40" y="40" width="100" height="22" rx="6" fill="url(#hiw-shine)" />
       <rect x="40.4" y="40.4" width="99.2" height="21.2" rx="5.6" fill="none" stroke="#fff" strokeOpacity="0.22" strokeWidth="0.8" />
-      {clear ? (
-        <text x="90" y="53.4" textAnchor="middle" fontSize="6" letterSpacing="0.8" fontWeight="600" fill="#fff" className="font-sans">
-          SHIP IT
-        </text>
-      ) : null}
+      {/* The label, there all along, read through the wrap until it comes off. */}
+      <text x="90" y="53.2" textAnchor="middle" fontSize="7" fontWeight="600" fill="#fff" fillOpacity={clear ? 1 : 0.45} className="font-sans">
+        {label}
+      </text>
       {children}
     </g>
   );
@@ -1707,7 +1706,7 @@ function Dome({ x, y, className, style }: { x: number; y: number; className?: st
 
 function Scene({ step }: { step: number }) {
   return (
-    <svg viewBox="26 6 128 76" className="h-full w-full overflow-visible" aria-hidden>
+    <svg viewBox="36 36 108 30" className="h-full w-full overflow-visible" aria-hidden>
       <defs>
         <linearGradient id="hiw-shine" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
@@ -1769,6 +1768,72 @@ function Scene({ step }: { step: number }) {
   );
 }
 
+/** What the little app says about the button, beat by beat. */
+const HIW_CHIP: [string, string][] = [
+  ["3 pops to go", "var(--subtle)"],
+  ["Unwrapping", "var(--accent)"],
+  ["Armed", "oklch(0.68 0.15 150)"],
+  ["Wrapped again", "var(--subtle)"],
+];
+
+/**
+ * A made-up app's "delete this project?" dialog, with the button doing its thing in the corner,
+ * a chip saying where it's up to, and a toast when the action goes through.
+ */
+function HiwDialog({ at, k }: { at: number; k: string }) {
+  const [chip, tint] = HIW_CHIP[at];
+  return (
+    <div className="relative w-full max-w-[370px]">
+      <div className="hiw-card overflow-hidden rounded-[14px] bg-field shadow-[0_0_0_1px_var(--line),0_18px_40px_-18px_rgb(0_0_0/0.45),0_2px_6px_-2px_rgb(0_0_0/0.12)]">
+        {/* Window bar. */}
+        <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+          <span className="size-[7px] rounded-full bg-[oklch(0.68_0.18_25)]" />
+          <span className="size-[7px] rounded-full bg-[oklch(0.8_0.15_80)]" />
+          <span className="size-[7px] rounded-full bg-[oklch(0.72_0.15_150)]" />
+          <span className="mx-auto rounded-[5px] bg-well px-2 py-[1px] font-mono text-[9.5px] text-faint">moonbase.app/settings</span>
+          <span className="w-[29px]" />
+        </div>
+        <div className="p-4">
+          <div className="flex items-start gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-[color-mix(in_oklab,oklch(0.62_0.2_25)_14%,transparent)] text-[oklch(0.62_0.2_25)]">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12a2 2 0 002 2h7a2 2 0 002-2l1-12M9 7V4.5A1.5 1.5 0 0110.5 3h3A1.5 1.5 0 0115 4.5V7" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13px] leading-[17px] font-semibold tracking-[-0.01em]">Delete Moonbase?</p>
+              <p className="mt-1 text-[11.5px] leading-[16px] text-subtle">24 deploys and 3 domains go with it. There's no undo.</p>
+            </div>
+          </div>
+          {/* A field to type the name into, already filled. */}
+          <div className="mt-3 flex h-7 items-center rounded-[7px] bg-well px-2.5 font-mono text-[10.5px] text-muted shadow-[inset_0_0_0_1px_var(--line)]">
+            moonbase<span className="hiw-caret ml-px h-3 w-px bg-foreground/60" />
+          </div>
+          <div className="mt-3.5 flex items-center gap-2">
+            <span key={at} className="rise inline-flex items-center gap-1.5 font-mono text-[10px]" style={{ color: tint }}>
+              <span className="size-[5px] rounded-full" style={{ background: tint }} />
+              {chip}
+            </span>
+            <span className="ml-auto rounded-[7px] px-2.5 py-[6px] text-[11.5px] font-medium text-subtle shadow-[inset_0_0_0_1px_var(--line)]">Cancel</span>
+            <span key={k} className="finish-in block h-[38px] w-[136px]">
+              <Scene step={at} />
+            </span>
+          </div>
+        </div>
+      </div>
+      {/* The toast that says it went through. */}
+      {at === 2 ? (
+        <div key={k} className="hiw-toast absolute -bottom-4 left-1/2 flex items-center gap-2 rounded-full bg-foreground py-1.5 pr-3 pl-2 text-[11px] font-medium whitespace-nowrap text-background shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)]">
+          <span className="grid size-4 place-items-center rounded-full bg-[oklch(0.68_0.15_150)] text-white">
+            <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2l2.2 2.2 4.8-5" /></svg>
+          </span>
+          Moonbase deleted
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * The four beats on one stage, with the list of them beside it. It plays through on its own; pick
  * a beat and it shows that one and carries on from there; pop the button up top and it follows you.
@@ -1805,7 +1870,7 @@ function HowItWorks({ status }: { status: Status }) {
           ref={ref}
           onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
           onPointerLeave={() => setHeld(false)}
-          className="hiw relative h-[220px] overflow-hidden border-line max-sm:border-b sm:h-auto sm:min-h-[300px] sm:border-r"
+          className="hiw relative h-[300px] overflow-hidden border-line max-sm:border-b sm:h-auto sm:min-h-[340px] sm:border-r"
           data-on="true"
           style={{ backgroundColor: "var(--mat)" }}
         >
@@ -1814,10 +1879,8 @@ function HowItWorks({ status }: { status: Status }) {
           <p className="absolute top-4 left-5 z-10 font-mono text-[11px] text-subtle tabular-nums sm:left-6">
             <span key={at} className="rise text-foreground">0{at + 1}</span> / 04
           </p>
-          <div key={`${at}-${round}`} className="finish-in absolute inset-0 grid place-items-center px-6 sm:px-10">
-            <div className="aspect-[128/76] w-full max-w-[340px]">
-              <Scene step={at} />
-            </div>
+          <div className="absolute inset-0 grid place-items-center px-5 pt-6 sm:px-10">
+            <HiwDialog at={at} k={`${at}-${round}`} />
           </div>
         </div>
         <ol
@@ -1942,17 +2005,23 @@ function FLink({ href, icon, children }: { href: string; icon?: IconSvgElement; 
   );
 }
 
-/** Bubbles to fill letters with: staggered rows of small domes in the button's colour. */
-const LETTER_DOMES = [
-  "radial-gradient(circle at 3.4px 3.1px, #fff 0 0.8px, transparent 1.4px)",
-  "radial-gradient(circle at 7.6px 6.8px, #fff 0 0.8px, transparent 1.4px)",
-  "radial-gradient(circle at 4px 3.6px, color-mix(in oklab, var(--accent) 55%, transparent) 0 2.6px, var(--accent) 3.1px, transparent 3.4px)",
-  "radial-gradient(circle at 8.2px 7.3px, color-mix(in oklab, var(--accent) 55%, transparent) 0 2.6px, var(--accent) 3.1px, transparent 3.4px)",
-].join(", ");
+/** Bits of confetti on the press board: x%, y%, turn, colour, width, height. */
+const CONFETTI: [number, number, number, string, number, number][] = [
+  [18, 64, 20, "var(--accent)", 7, 3],
+  [30, 82, -35, "oklch(0.8 0.15 80)", 4, 4],
+  [44, 22, 60, "oklch(0.7 0.17 20)", 6, 3],
+  [62, 78, -10, "var(--accent)", 3, 3],
+  [76, 34, 45, "oklch(0.72 0.14 160)", 7, 3],
+  [86, 62, -60, "oklch(0.8 0.15 80)", 5, 3],
+  [10, 40, 30, "oklch(0.72 0.14 160)", 3, 3],
+  [54, 90, 75, "oklch(0.7 0.17 20)", 6, 2.5],
+  [91, 20, 15, "var(--accent)", 4, 4],
+  [36, 12, -45, "oklch(0.8 0.15 80)", 6, 2.5],
+];
 
 /**
  * The name, large and faint. A lens of light follows the pointer across it: the letters under it
- * brighten toward blue and fill with bubbles, and swell a touch, most at the centre. Press a
+ * brighten and turn to blue glass at its centre, and swell a touch, most at the centre. Press a
  * letter and it pops, flat, then blows back up.
  */
 function Wordmark() {
@@ -2038,7 +2107,7 @@ function Wordmark() {
           <span key={i} className="wm-ch" onClick={pop}>
             <span className="wm-base">{ch}</span>
             <span className="wm-lit">{ch}</span>
-            <span className="wm-fill" style={{ backgroundImage: LETTER_DOMES }}>
+            <span className="wm-fill">
               {ch}
             </span>
           </span>
@@ -2228,38 +2297,75 @@ function Footer() {
           <FLink href={LINKEDIN} icon={LinkedinIcon}>Or on LinkedIn</FLink>
         </Cell>
       </Row>
-      {/* Press: a word on where it was featured, and the badge, exactly as Vibrant Design issues it,
-          pinned to its own little board. */}
+      {/* The feature: a word about it, and the badge, exactly as Vibrant Design issues it, taped up
+          on a little board with the confetti still on the floor. */}
       <Row inner="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div data-reveal className="flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10">
           <p className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.07em] text-subtle uppercase">
             <Icon icon={AwardMedalIcon} size={12} className="text-accent" />
-            Press
+            A small win
           </p>
-          <h3 className="mt-3 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-balance">On the Vibrant Design feed</h3>
-          <p className="mt-2 max-w-[320px] text-[13.5px] leading-[21px] text-pretty text-subtle">
-            Vibrant Design featured the button on its feed of interfaces made with care. Go and see it there, among a lot of other good work.
+          <h3 className="mt-3 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-balance">Featured on Vibrant Design</h3>
+          <p className="mt-2 max-w-[330px] text-[13.5px] leading-[21px] text-pretty text-subtle">
+            The Bubble Wrap Button made it onto the feed. Not bad for a button you have to unwrap before it does anything.
           </p>
           <div className="mt-5 grid gap-1.5 font-mono text-[12.5px]">
             <FLink href={FEATURE} icon={LinkSlantIcon}>
               Read the feature
             </FLink>
-            <FLink href="https://vibrant.design" icon={GridDashboardCircleIcon}>
-              Browse Vibrant Design
+            <FLink href="#playground" icon={WaterDropletIcon}>
+              Pop one yourself
             </FLink>
           </div>
         </div>
-        <div className="press-board group/p relative grid min-h-[220px] place-items-center overflow-hidden border-line max-sm:border-t sm:border-l" style={{ backgroundColor: "var(--mat)" }}>
+        <div className="press-board relative grid min-h-[250px] place-items-center overflow-hidden border-line max-sm:border-t sm:min-h-[280px] sm:border-l" style={{ backgroundColor: "var(--mat)" }}>
           <div aria-hidden className="lattice absolute inset-0 opacity-70" style={{ maskImage: FEATHER, WebkitMaskImage: FEATHER }} />
           <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 45% at 50% 52%, var(--pool), transparent 80%)" }} />
-          <p aria-hidden className="absolute top-6 left-6 hidden -rotate-[6deg] text-subtle sm:block">
-            <span className="font-hand text-[19px] leading-[17px] font-medium whitespace-pre">{"we made\nthe feed!"}</span>
-            <svg viewBox="0 0 60 40" className="mt-1 ml-6 h-9 w-[54px] overflow-visible" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 3 C 8 20, 24 30, 48 31 M41 26 L48 31 L41 36" />
+          {/* Confetti, still settling. */}
+          <div aria-hidden className="absolute inset-0">
+            {CONFETTI.map((c, i) => (
+              <i key={i} className="press-bit" style={{ left: `${c[0]}%`, top: `${c[1]}%`, rotate: `${c[2]}deg`, "--c": c[3], "--i": i, width: c[4], height: c[5] } as CSSProperties} />
+            ))}
+          </div>
+          {/* The note, scribbled next to it. */}
+          <div aria-hidden className="press-note absolute top-5 left-5 -rotate-[7deg] text-accent sm:top-7 sm:left-7">
+            <span className="block font-hand text-[21px] leading-[19px] font-semibold whitespace-pre">{"we made\nthe feed!"}</span>
+            <svg viewBox="0 0 80 14" className="mt-0.5 h-3 w-[78px] overflow-visible" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round">
+              <path className="press-draw" d="M2 8 C 14 3, 22 12, 34 7 S 56 3, 76 6" />
             </svg>
-          </p>
+            <svg viewBox="0 0 60 40" className="mt-0.5 ml-10 h-9 w-[52px] overflow-visible" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round">
+              <path className="press-draw" style={{ animationDelay: "300ms" }} d="M4 3 C 8 20, 24 30, 48 31 M41 26 L48 31 L41 36" />
+            </svg>
+          </div>
+          {/* Scribbled stars and sparkles around the badge. */}
+          <svg aria-hidden viewBox="0 0 24 24" className="press-star absolute top-[22%] right-[12%] size-7 text-[oklch(0.8_0.15_80)]" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round">
+            <path d="M12 2.8l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
+          </svg>
+          <svg aria-hidden viewBox="0 0 24 24" className="press-star absolute bottom-[16%] left-[14%] size-5 text-accent" style={{ animationDelay: "-1.4s" }} fill="currentColor">
+            <path d="M12 2.8l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z" />
+          </svg>
+          {[
+            ["top-[30%] left-[24%]", "0s", 10],
+            ["bottom-[24%] right-[20%]", "-0.9s", 13],
+            ["top-[16%] right-[34%]", "-1.7s", 8],
+          ].map(([at, delay, size], i) => (
+            <svg key={i} aria-hidden viewBox="0 0 20 20" className={cn("press-spark absolute text-subtle", at as string)} style={{ animationDelay: delay as string, width: size as number, height: size as number }} fill="currentColor">
+              <path d="M10 0c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10C5.2 9.4 9.4 5.2 10 0z" />
+            </svg>
+          ))}
+          {/* A round sticker slapped on the corner. */}
+          <svg aria-hidden viewBox="0 0 100 100" className="press-sticker absolute right-[9%] bottom-[12%] size-[68px] sm:right-[13%]">
+            <defs>
+              <path id="press-ring" d="M50 50 m-35 0 a35 35 0 1 1 70 0 a35 35 0 1 1 -70 0" />
+            </defs>
+            <circle cx="50" cy="50" r="47" style={{ fill: "var(--accent)" }} />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#fff" strokeOpacity="0.35" strokeDasharray="2 3" />
+            <text fontSize="8.5" fontWeight="700" fill="#fff" className="font-mono">
+              <textPath href="#press-ring" textLength="216" lengthAdjust="spacing">FEATURED · 2026 · FEATURED · 2026 · </textPath>
+            </text>
+            <path d="M50 37l3.9 8.3 9 1-6.7 6.2 1.8 8.9L50 57l-8 4.4 1.8-8.9-6.7-6.2 9-1z" fill="#fff" />
+          </svg>
           <div className="press-pin relative">
-            {/* Tape over two corners, as if it were stuck up on the wall. */}
             <span aria-hidden className="press-tape -top-2 -left-4 -rotate-[28deg]" />
             <span aria-hidden className="press-tape -right-4 -bottom-2 -rotate-[28deg]" />
             <span aria-hidden className="absolute inset-x-[8%] -bottom-[4px] h-[12px] rounded-full blur-[6px]" style={{ background: "var(--contact)" }} />
