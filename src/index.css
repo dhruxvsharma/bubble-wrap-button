@@ -750,15 +750,3 @@ input[type="range"].slider:active::-moz-range-thumb {
     0 1px 1.5px rgb(0 0 0 / 0.4),
     0 3px 8px -3px color-mix(in oklab, var(--c) 60%, transparent);
 }
-
-/* The mark blinks at each pop. */
-@media (prefers-reduced-motion: no-preference) {
-  .ai-blink {
-    animation: ai-blink 240ms ease-in-out;
-    transform-box: view-box;
-    transform-origin: 300px 292px;
-  }
-}
-@keyframes ai-blink {
-  45% { scale: 1 0.12; }
-}
