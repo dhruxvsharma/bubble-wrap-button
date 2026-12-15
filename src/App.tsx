@@ -4,6 +4,7 @@ import { PikaIcon, type IconSvgElement } from "@pikaicons/react";
 import {
   ArrowUpIcon,
   ArrowRightIcon,
+  GridDashboardCircleIcon,
   AlertCircleIcon,
   ChatIcon,
   Package01Icon,
@@ -2227,17 +2228,52 @@ function Footer() {
           <FLink href={LINKEDIN} icon={LinkedinIcon}>Or on LinkedIn</FLink>
         </Cell>
       </Row>
-      {/* Press: the badge exactly as Vibrant Design issues it, a plain link at its own size. */}
-      <Row inner="flex justify-center py-6">
-        <a href="https://vibrant.design/feed/azw03x8-glowing-confirm-button" target="_blank" title="Featured on Vibrant Design">
-          <img
-            src="https://vibrant.design/badges/brand-blue.svg"
-            alt="Featured on Vibrant Design"
-            width="192"
-            height="54"
-            style={{ width: "192px", height: "54px" }}
-          />
-        </a>
+      {/* Press: a word on where it was featured, and the badge, exactly as Vibrant Design issues it,
+          pinned to its own little board. */}
+      <Row inner="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div data-reveal className="flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10">
+          <p className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.07em] text-subtle uppercase">
+            <Icon icon={AwardMedalIcon} size={12} className="text-accent" />
+            Press
+          </p>
+          <h3 className="mt-3 text-[20px] leading-[26px] font-semibold tracking-[-0.025em] text-balance">On the Vibrant Design feed</h3>
+          <p className="mt-2 max-w-[320px] text-[13.5px] leading-[21px] text-pretty text-subtle">
+            Vibrant Design featured the button on its feed of interfaces made with care. Go and see it there, among a lot of other good work.
+          </p>
+          <div className="mt-5 grid gap-1.5 font-mono text-[12.5px]">
+            <FLink href={FEATURE} icon={LinkSlantIcon}>
+              Read the feature
+            </FLink>
+            <FLink href="https://vibrant.design" icon={GridDashboardCircleIcon}>
+              Browse Vibrant Design
+            </FLink>
+          </div>
+        </div>
+        <div className="press-board group/p relative grid min-h-[220px] place-items-center overflow-hidden border-line max-sm:border-t sm:border-l" style={{ backgroundColor: "var(--mat)" }}>
+          <div aria-hidden className="lattice absolute inset-0 opacity-70" style={{ maskImage: FEATHER, WebkitMaskImage: FEATHER }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 45% at 50% 52%, var(--pool), transparent 80%)" }} />
+          <p aria-hidden className="absolute top-6 left-6 hidden -rotate-[6deg] text-subtle sm:block">
+            <span className="font-hand text-[19px] leading-[17px] font-medium whitespace-pre">{"we made\nthe feed!"}</span>
+            <svg viewBox="0 0 60 40" className="mt-1 ml-6 h-9 w-[54px] overflow-visible" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 3 C 8 20, 24 30, 48 31 M41 26 L48 31 L41 36" />
+            </svg>
+          </p>
+          <div className="press-pin relative">
+            {/* Tape over two corners, as if it were stuck up on the wall. */}
+            <span aria-hidden className="press-tape -top-2 -left-4 -rotate-[28deg]" />
+            <span aria-hidden className="press-tape -right-4 -bottom-2 -rotate-[28deg]" />
+            <span aria-hidden className="absolute inset-x-[8%] -bottom-[4px] h-[12px] rounded-full blur-[6px]" style={{ background: "var(--contact)" }} />
+            <a href="https://vibrant.design/feed/azw03x8-glowing-confirm-button" target="_blank" title="Featured on Vibrant Design">
+              <img
+                src="https://vibrant.design/badges/brand-blue.svg"
+                alt="Featured on Vibrant Design"
+                width="192"
+                height="54"
+                style={{ width: "192px", height: "54px" }}
+              />
+            </a>
+          </div>
+        </div>
       </Row>
       <Row className="border-b-0">
         <Wordmark />
