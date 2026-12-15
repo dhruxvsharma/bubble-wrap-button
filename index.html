@@ -91,12 +91,20 @@
       const asked = new URLSearchParams(location.search).get("theme");
       const theme = (asked === "light" || asked === "dark" ? asked : null) ?? localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.classList.toggle("dark", theme === "dark");
+      // JavaScript is on, so the plain fallback below never shows; the page's own paper colour
+      // holds the screen until the app paints.
+      document.documentElement.classList.add("js");
     </script>
+    <style>
+      html { background: #f3f4f6; color-scheme: light; }
+      html.dark { background: #111214; color-scheme: dark; }
+      html.js #fallback { display: none; }
+    </style>
   </head>
   <body>
     <!-- What crawlers and no-JS readers see; React replaces it on load -->
     <div id="root">
-      <main style="max-width: 640px; margin: 64px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
+      <main id="fallback" style="max-width: 640px; margin: 64px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.6">
         <h1>Bubble Wrap Button</h1>
         <p>A React confirm button under a strip of bubble wrap. Pop a few bubbles and the rest go on their own, the wrap comes off, and it's a real button. Press it, and a fresh sheet rolls back on. Built with React, Motion and Tailwind CSS; installs with the shadcn CLI.</p>
         <p><a href="https://github.com/dhruxvsharma/bubble-wrap-button">Source on GitHub</a></p>

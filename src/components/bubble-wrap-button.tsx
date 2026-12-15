@@ -525,12 +525,14 @@ function Done({ children, reduce }: { children: React.ReactNode; reduce: boolean
           ))}
         </svg>
       </span>
-      <span className={cn("inline-flex [text-box:trim-both_cap_alphabetic]", INK)} style={{ filter: INK_SHADOW }}>
+      {/* The ink goes on each letter, not the word: Safari won't paint clipped text into children that
+          animate on their own layers, and the word would come out invisible. */}
+      <span className="inline-flex [text-box:trim-both_cap_alphabetic]" style={{ filter: INK_SHADOW }}>
         {letters
           ? letters.map((ch, i) => (
               <motion.span
                 key={i}
-                className="inline-block whitespace-pre"
+                className={cn("inline-block whitespace-pre", INK)}
                 initial={reduce ? { opacity: 0 } : { y: 9, opacity: 0, filter: "blur(3px)" }}
                 animate={{
                   y: 0,
@@ -544,7 +546,7 @@ function Done({ children, reduce }: { children: React.ReactNode; reduce: boolean
             ))
           : (
               <motion.span
-                className="inline-flex"
+                className={cn("inline-flex", INK)}
                 initial={reduce ? { opacity: 0 } : { y: 9, opacity: 0, filter: "blur(3px)" }}
                 animate={{ y: 0, opacity: 1, filter: "blur(0px)", transition: reduce ? { duration: 0.1 } : { type: "spring", stiffness: 460, damping: 32, delay: 0.1 } }}
               >
