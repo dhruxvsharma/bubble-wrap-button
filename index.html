@@ -83,13 +83,12 @@
 
     <link rel="icon" href="/src/assets/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#111214" />
     <script>
-      // The theme in the link (?theme=light), else the one you last picked, else your system's,
+      // The theme in the link (?theme=light), else the one you last picked, else dark,
       // set before the page paints.
       const asked = new URLSearchParams(location.search).get("theme");
-      const theme = (asked === "light" || asked === "dark" ? asked : null) ?? localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const theme = (asked === "light" || asked === "dark" ? asked : null) ?? localStorage.getItem("theme") ?? "dark";
       document.documentElement.classList.toggle("dark", theme === "dark");
       // JavaScript is on, so the plain fallback below never shows; the page's own paper colour
       // holds the screen until the app paints.
