@@ -2,7 +2,7 @@
 
 **A React confirm button under a strip of bubble wrap.**
 
-[Install](#use-it-in-your-project) · [Props](#props) · [Good to know](#good-to-know)
+[Live demo](https://bubble-wrap-button.vercel.app) · [Install](#use-it-in-your-project) · [Props](#props) · [Good to know](#good-to-know)
 
 The button comes wrapped. Its label reads through a strip of bubble wrap, and pressing it does nothing yet: pop a few bubbles first. Press one and it gives under your thumb, then goes. Roll a thumb along the sheet and a row goes. After three, every bubble left bursts on its own, in a wave from the last one you popped, and the wrap comes off. Now it's a real button. Press it and the action runs, and a moment later a fresh sheet, with new creases, rolls back over it.
 

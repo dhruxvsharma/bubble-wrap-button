@@ -22,7 +22,7 @@ const item = {
   dependencies: ["motion", "clsx", "tailwind-merge"],
   registryDependencies: ["utils"],
   files,
-  docs: "Props and notes: https://github.com/dhruxvsharma/bubble-wrap-button",
+  docs: "Live demo: https://bubble-wrap-button.vercel.app · Props and notes: https://github.com/dhruxvsharma/bubble-wrap-button",
   categories: ["button", "animation"],
 };
 

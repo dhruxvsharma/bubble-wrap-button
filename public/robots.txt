@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bubble-wrap-button.vercel.app/sitemap.xml

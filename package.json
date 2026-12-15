@@ -9,6 +9,23 @@
     "url": "https://github.com/dhruxvsharma"
   },
   "license": "MIT",
+  "keywords": [
+    "react",
+    "button",
+    "confirm-button",
+    "bubble-wrap",
+    "shadcn",
+    "tailwindcss",
+    "motion",
+    "micro-interactions",
+    "ui-component"
+  ],
+  "homepage": "https://bubble-wrap-button.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhruxvsharma/bubble-wrap-button.git"
+  },
+  "bugs": "https://github.com/dhruxvsharma/bubble-wrap-button/issues",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && node scripts/build-registry.mjs && vite build",
