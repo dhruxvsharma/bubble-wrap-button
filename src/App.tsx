@@ -2224,7 +2224,7 @@ function AuthorCard() {
         />
         <div className="min-w-0 flex-1">
           <Name />
-          <p className="mt-1 text-[13.5px] leading-5 text-subtle">Product designer who builds real interfaces, with a soft spot for ones you can feel.</p>
+          <p className="mt-1 text-[13.5px] leading-5 text-subtle">Designer learning design engineering, with a soft spot for interfaces you can feel.</p>
         </div>
         <div className="flex items-center gap-1.5 max-sm:basis-full max-sm:border-t max-sm:border-line max-sm:pt-4">
           {SOCIALS.map((s) => (
