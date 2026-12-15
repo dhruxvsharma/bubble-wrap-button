@@ -640,3 +640,38 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.35);
 }
 .dark .site-nav .nb-cta-arrow { stroke: #fff; }
+
+/* ---- the star button, in this page's paper and type ---- */
+.site-nav .sg-root {
+  --sg-top: oklch(0.995 0.001 250);
+  --sg-bot: oklch(0.968 0.003 250);
+  --sg-edge-top: oklch(0.4 0.01 255 / 0.1);
+  --sg-edge-bot: oklch(0.4 0.01 255 / 0.2);
+  --sg-edge-lit: oklch(0.4 0.01 255 / 0.28);
+  --sg-text-top: oklch(0.42 0.01 255);
+  --sg-text-bot: oklch(0.2 0.01 255);
+  --sg-num-top: oklch(0.6 0.01 255);
+  --sg-num-bot: oklch(0.42 0.01 255);
+  --sg-well-top: oklch(0.93 0.004 250);
+  --sg-well-bot: oklch(0.965 0.003 250);
+  --sg-font: var(--font-sans);
+  --sg-num: var(--font-mono);
+}
+.dark .site-nav .sg-root {
+  --sg-top: oklch(0.255 0.006 255);
+  --sg-bot: oklch(0.205 0.005 255);
+  --sg-edge-top: rgb(255 255 255 / 0.12);
+  --sg-edge-bot: rgb(255 255 255 / 0.06);
+  --sg-edge-lit: rgb(255 255 255 / 0.24);
+  --sg-text-top: #ffffff;
+  --sg-text-bot: oklch(0.72 0.006 255);
+  --sg-well-top: oklch(0.14 0.004 255);
+  --sg-well-bot: oklch(0.17 0.004 255);
+}
+/* No lift on hover here: the rim light and the star are the hover. */
+.site-nav .sg-btn { height: 36px; font-size: 13.5px; }
+.site-nav .sg-btn:hover { transform: none; box-shadow: inset 0 1px 0 var(--sg-hi), 0 1px 1px rgb(0 0 0 / 0.04), 0 2px 5px -3px rgb(0 0 0 / 0.1); }
+.site-nav .sg-count { height: 26px; padding: 0 10px; font-size: 11.5px; }
+@media (max-width: 420px) {
+  .site-nav .sg-count { display: none; }
+}
