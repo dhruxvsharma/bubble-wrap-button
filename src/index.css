@@ -758,8 +758,11 @@ input[type="range"].slider:active::-moz-range-thumb {
 /* ------------------------------------------------------------------ bubbles */
 /* A bubble of clear, tinted film: thin in the middle so the page shows through, the colour
    gathering at the rim, a window of light up top and a softer one reflected underneath. */
+@property --c { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glow { syntax: "<color>"; inherits: false; initial-value: transparent; }
 .bub {
   position: relative;
+  transition: --c 600ms var(--ease-out);
   display: block;
   border-radius: 999px;
   background:
@@ -1054,4 +1057,38 @@ button.pill:active {
     linear-gradient(180deg, var(--foreground) 0%, var(--foreground) 40%, color-mix(in oklab, var(--foreground) 72%, var(--background)) 100%);
   -webkit-background-clip: text;
   background-clip: text;
+}
+
+/* The finish's light on the stage: a low, wide pool just under the button, no blur, just a
+   gradient that fades to nothing. Its colour is a registered property, so it glides. */
+.stage-glow {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 460px;
+  height: 150px;
+  translate: -50% -18%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 11%, transparent), color-mix(in oklab, var(--glow) 4%, transparent) 55%, transparent);
+  transition: --glow 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dark .stage-glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 9%, transparent), color-mix(in oklab, var(--glow) 3%, transparent) 55%, transparent);
+}
+
+/* Changing finish: the new button rises out of a soft focus while the old one melts away above it. */
+@keyframes finish-in {
+  from { opacity: 0; scale: 0.97; filter: blur(5px); }
+}
+@keyframes finish-out {
+  to { opacity: 0; scale: 1.025; filter: blur(6px); }
+}
+.finish-in {
+  animation: finish-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.finish-out {
+  animation: finish-out 460ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .finish-in, .finish-out { animation-duration: 1ms; }
 }

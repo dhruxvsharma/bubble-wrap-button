@@ -838,15 +838,20 @@ function Stage({
   onArm: () => void;
 }) {
   const line = lineFor(status, left, finish).toLowerCase();
+  const [ghost, setGhost] = useState<{ f: Finish; id: number } | null>(null);
+  const was = useRef(finish);
+  useEffect(() => {
+    if (was.current.tone === finish.tone) return;
+    setGhost({ f: was.current, id: performance.now() });
+    was.current = finish;
+    const t = window.setTimeout(() => setGhost(null), 720);
+    return () => window.clearTimeout(t);
+  }, [finish]);
   return (
     <Row label="Bubble Wrap Button, live" inner="relative grid h-[420px] place-items-center overflow-hidden pt-14 sm:h-[480px]">
       <Board />
-      {/* The finish's light falling on the paper around it; the rest of the page stays blue. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[180px] w-[440px] -translate-x-1/2 -translate-y-[46%] rounded-full opacity-[0.09] blur-[48px] transition-[background-color] duration-700 dark:opacity-[0.1]"
-        style={{ backgroundColor: finish.swatch }}
-      />
+      {/* The finish's light falling on the paper just under it. The colour glides from one finish to the next. */}
+      <span aria-hidden className="stage-glow" style={{ "--glow": finish.swatch } as CSSProperties} />
 
       <Note className="top-[96px] left-9 -rotate-[5deg]" arrow="M6 2 C 10 22, 26 32, 52 34 M44 29 L52 34 L45 39">
         {"pop a few.\nthe rest go on their own"}
@@ -861,9 +866,19 @@ function Stage({
         <Hatch corner="br" />
         {/* Its contact shadow keeps it on the paper. */}
         <span aria-hidden className="absolute inset-x-[9%] -bottom-[2px] h-[10px] rounded-full blur-[5px]" style={{ background: "var(--contact)" }} />
-        <BubbleWrapButton key={`${finish.tone}-${sheet}`} ref={buttonRef} tone={finish.tone} sound confirmedLabel={finish.done} onPop={onPop} onArm={onArm} className="w-64">
-          {finish.label}
-        </BubbleWrapButton>
+        <div key={`${finish.tone}-${sheet}`} className={cn("relative", ghost && "finish-in")}>
+          <BubbleWrapButton ref={buttonRef} tone={finish.tone} sound confirmedLabel={finish.done} onPop={onPop} onArm={onArm} className="w-64">
+            {finish.label}
+          </BubbleWrapButton>
+        </div>
+        {/* The finish you had, melting away over the new one. */}
+        {ghost ? (
+          <div key={ghost.id} aria-hidden inert className="finish-out pointer-events-none absolute inset-x-0 top-0">
+            <BubbleWrapButton tone={ghost.f.tone} tabIndex={-1} className="w-64">
+              {ghost.f.label}
+            </BubbleWrapButton>
+          </div>
+        ) : null}
 
         {/* The small print under it: the story so far, then the finishes to try. */}
         <div className="absolute inset-x-[-80px] top-[calc(100%+22px)] flex flex-col items-center gap-3.5">
@@ -978,7 +993,7 @@ function Status({ status, left, finish }: { status: Status; left: number; finish
   return (
     <p aria-live="polite" className="pill inline-flex h-8 items-center pr-3 pl-1 text-[12.5px] leading-none">
       <span className="relative grid size-6 place-items-center">
-        <Bub c={finish.swatch} size={14} className={cn("transition-[scale,opacity] duration-500 ease-[cubic-bezier(0.3,1.5,0.5,1)]", gone ? "scale-50 opacity-0" : status === "popping" || status === "finishing" ? "scale-90" : "scale-100")} />
+        <Bub c={finish.swatch} size={14} className={cn("transition-[scale,opacity,--c] duration-500 ease-[cubic-bezier(0.3,1.5,0.5,1)]", gone ? "scale-50 opacity-0" : status === "popping" || status === "finishing" ? "scale-90" : "scale-100")} />
         <span style={{ color: finish.accent }} className={cn("absolute inset-0 grid place-items-center transition-[opacity,scale] duration-300", gone ? "scale-100 opacity-100" : "scale-75 opacity-0")}>
           <CreaseMark size={12} />
         </span>
