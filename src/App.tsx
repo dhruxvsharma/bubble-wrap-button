@@ -2061,89 +2061,67 @@ const SOCIALS = [
 ];
 
 /**
- * My name, wrapped. Reach for it and a sheet of wrap blows up over it; drag across to pop your way
- * through. Get every last one and it says so. Leave it alone a moment and it wraps itself again.
+ * My name, which falls apart if you touch it: the letters drop off the line, tumble, bounce on the
+ * bottom of the card and lie there in a heap for a moment, then hop back into place one at a time.
  */
-const NAME_PITCH = 9;
 function Name() {
-  const box = useRef<HTMLSpanElement>(null);
-  const [grid, setGrid] = useState<{ cols: number; rows: number } | null>(null);
-  const [popped, setPopped] = useState<Set<number>>(() => new Set());
-  const [wrapped, setWrapped] = useState(false);
-  const [done, setDone] = useState(false);
-  const leave = useRef<number | undefined>(undefined);
-  const lastPop = useRef(0);
-  useEffect(() => () => window.clearTimeout(leave.current), []);
-  const total = grid ? grid.cols * grid.rows : 0;
-  const wrap = () => {
-    window.clearTimeout(leave.current);
-    if (wrapped) return;
-    const r = box.current!.getBoundingClientRect();
-    setGrid({ cols: Math.ceil((r.width + 8) / NAME_PITCH), rows: Math.ceil((r.height + 6) / (NAME_PITCH * 0.86)) });
-    setPopped(new Set());
-    setDone(false);
-    setWrapped(true);
-  };
-  const unwrapLater = () => {
-    window.clearTimeout(leave.current);
-    leave.current = window.setTimeout(() => setWrapped(false), done ? 2200 : 1400);
-  };
-  const press = (x: number, y: number) => {
-    if (!grid || !wrapped) return;
-    const r = box.current!.getBoundingClientRect();
-    const row = Math.floor((y - r.top + 3) / (NAME_PITCH * 0.86));
-    const col = Math.floor((x - r.left + 4 - (row % 2 ? NAME_PITCH / 2 : 0)) / NAME_PITCH);
-    if (row < 0 || col < 0 || row >= grid.rows || col >= grid.cols) return;
-    const i = row * grid.cols + col;
-    if (popped.has(i)) return;
-    const next = new Set(popped).add(i);
-    setPopped(next);
-    const now = performance.now();
-    if (now - lastPop.current > 45) {
-      lastPop.current = now;
-      sounds.pop(1.5 + Math.random() * 0.5, 0);
-    }
-    if (next.size === total) setDone(true);
+  const ref = useRef<HTMLSpanElement>(null);
+  const busy = useRef(false);
+  const fall = () => {
+    const el = ref.current!;
+    if (busy.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    busy.current = true;
+    const card = el.closest(".author")!.getBoundingClientRect();
+    const letters = [...el.querySelectorAll<HTMLElement>(".name-ch")];
+    let left = letters.length;
+    letters.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const floor = card.bottom - 10 - r.bottom;
+      const dx = (Math.random() - 0.5) * 46 + (i - letters.length / 2) * 1.5;
+      const spin = (Math.random() - 0.5) * 140;
+      const drop = 620 + Math.random() * 160;
+      const hold = 650 + i * 55;
+      const back = 480;
+      const total = drop + hold + back;
+      const at = (ms: number) => ms / total;
+      const a = c.animate(
+        [
+          { transform: "translate(0,0) rotate(0deg)", offset: 0, easing: "cubic-bezier(0.3, 0, 0.3, 0)" },
+          { transform: `translate(${dx * 0.1}px,-6px) rotate(${spin * 0.05}deg)`, offset: at(90), easing: "cubic-bezier(0.5, 0, 1, 0.6)" },
+          // Down it goes, gathering speed, and lands.
+          { transform: `translate(${dx * 0.75}px,${floor}px) rotate(${spin * 0.7}deg)`, offset: at(drop * 0.62), easing: "cubic-bezier(0, 0.5, 0.5, 1)" },
+          // A bounce, then a smaller one.
+          { transform: `translate(${dx * 0.9}px,${floor - 16}px) rotate(${spin * 0.88}deg)`, offset: at(drop * 0.78), easing: "cubic-bezier(0.5, 0, 1, 0.5)" },
+          { transform: `translate(${dx}px,${floor}px) rotate(${spin}deg)`, offset: at(drop * 0.9), easing: "cubic-bezier(0, 0.5, 0.5, 1)" },
+          { transform: `translate(${dx}px,${floor - 4}px) rotate(${spin}deg)`, offset: at(drop * 0.95), easing: "cubic-bezier(0.5, 0, 1, 0.5)" },
+          { transform: `translate(${dx}px,${floor}px) rotate(${spin}deg)`, offset: at(drop) },
+          // Lies there.
+          { transform: `translate(${dx}px,${floor}px) rotate(${spin}deg)`, offset: at(drop + hold), easing: "cubic-bezier(0.3, 0, 0.6, 1)" },
+          // Hops home in an arc, a little past, and settles.
+          { transform: `translate(${dx * 0.45}px,${Math.min(-14, floor * 0.2 - 24)}px) rotate(${spin * 0.3}deg)`, offset: at(drop + hold + back * 0.5), easing: "cubic-bezier(0.4, 0, 0.6, 1)" },
+          { transform: "translate(0,2px) rotate(0deg)", offset: at(drop + hold + back * 0.85) },
+          { transform: "translate(0,0) rotate(0deg)", offset: 1 },
+        ],
+        { duration: total, delay: i * 28 },
+      );
+      a.onfinish = () => {
+        if (--left === 0) busy.current = false;
+      };
+    });
   };
   return (
-    <span className="relative block w-fit">
-      <span
-        ref={box}
-        onPointerEnter={wrap}
-        onPointerDown={(e) => {
-          wrap();
-          press(e.clientX, e.clientY);
-        }}
-        onPointerMove={(e) => press(e.clientX, e.clientY)}
-        onPointerLeave={unwrapLater}
-        className={cn("name relative block w-fit cursor-pointer whitespace-nowrap text-[17px] leading-6 font-semibold tracking-[-0.025em] transition-colors duration-500", wrapped && "touch-none", done && "text-accent")}
-      >
-        Dhruv Sharma
-        {wrapped && grid ? (
-          <span aria-hidden className="absolute -inset-x-1 -inset-y-[3px]">
-            {Array.from({ length: total }, (_, i) => {
-              const row = Math.floor(i / grid.cols);
-              const col = i % grid.cols;
-              const gone = popped.has(i);
-              return (
-                <span
-                  key={i}
-                  className={cn("name-dome", gone && "name-dome-gone")}
-                  style={{ left: col * NAME_PITCH + (row % 2 ? NAME_PITCH / 2 : 0), top: row * NAME_PITCH * 0.86, "--d": `${(col + row) * 14}ms` } as CSSProperties}
-                />
-              );
-            })}
-          </span>
-        ) : null}
-      </span>
-      {/* What it says when you've cleared the lot. */}
-      <span aria-live="polite" className={cn("name-done", done && "name-done-on")}>
-        {done ? (
-          <>
-            <Bub c="var(--accent)" size={9} /> Okay, you can stop now
-          </>
-        ) : null}
-      </span>
+    <span
+      ref={ref}
+      onPointerEnter={(e) => e.pointerType === "mouse" && fall()}
+      onClick={fall}
+      aria-label="Dhruv Sharma"
+      className="name relative z-10 block w-fit cursor-pointer whitespace-nowrap text-[17px] leading-6 font-semibold tracking-[-0.025em]"
+    >
+      {[..."Dhruv Sharma"].map((ch, i) => (
+        <span key={i} aria-hidden className="name-ch inline-block will-change-transform">
+          {ch === " " ? "\u00a0" : ch}
+        </span>
+      ))}
     </span>
   );
 }
