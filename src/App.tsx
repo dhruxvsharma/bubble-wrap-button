@@ -765,7 +765,7 @@ function lineFor(status: Status, left: number, finish: Finish) {
  * The board from the film: cool white paper in a pool of light, greying off to the edges, with a
  * breath of grain. By night the paper is dark and the pool is a dim lamp.
  */
-function Board() {
+export function Board() {
   return (
     <>
       <div
@@ -790,7 +790,7 @@ function Board() {
 }
 
 /** Rules along all four edges of the button, run out across the board and fading before the frame. */
-function Rules() {
+export function Rules() {
   const dash = (deg: number) => `repeating-linear-gradient(${deg}deg, var(--rule) 0 3px, transparent 3px 6px)`;
   const fadeX = "linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent)";
   const fadeY = "linear-gradient(180deg, transparent, #000 26%, #000 74%, transparent)";
@@ -822,7 +822,7 @@ function Rules() {
  * Bubble wrap as hatching: a patch of it tucked into two opposite waste corners of the dieline,
  * squared off on the rules and melting away from the corner. It unfurls when the page opens.
  */
-function Hatch({ corner }: { corner: "tl" | "br" }) {
+export function Hatch({ corner }: { corner: "tl" | "br" }) {
   const tl = corner === "tl";
   const mask = `radial-gradient(circle var(--reach) at ${tl ? "100% 100%" : "0 0"}, #000 18%, rgb(0 0 0 / 0.45) 52%, transparent 100%)`;
   return (
