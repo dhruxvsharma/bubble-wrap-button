@@ -471,3 +471,45 @@ input[type="range"].slider:active::-moz-range-thumb {
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------------------------ reveal */
+/* Sections come into view: a short rise out of a soft blur, staggered by --d. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(6px);
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+      translate 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+      filter 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+  }
+  [data-reveal][data-in] {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+}
+
+/* A lattice of bubbles, drawn faint, for surfaces: staggered rows of small clear domes, each a
+   rim with a pinpoint of light. Feathered out toward the edges where it's used. */
+.lattice {
+  --dome-ring: color-mix(in oklab, var(--foreground) 11%, transparent);
+  --dome-spec: color-mix(in oklab, var(--pool) 90%, transparent);
+  background-image:
+    radial-gradient(circle at 5.2px 4.4px, var(--dome-spec) 0 0.7px, transparent 1.1px),
+    radial-gradient(circle at 7px 6px, transparent 0 3.6px, var(--dome-ring) 3.9px 4.5px, transparent 4.8px),
+    radial-gradient(circle at 5.2px 4.4px, var(--dome-spec) 0 0.7px, transparent 1.1px),
+    radial-gradient(circle at 7px 6px, transparent 0 3.6px, var(--dome-ring) 3.9px 4.5px, transparent 4.8px);
+  background-size: 14px 24px;
+  background-position: 0 0, 0 0, 7px 12px, 7px 12px;
+}
+.dark .lattice {
+  --dome-ring: color-mix(in oklab, var(--foreground) 6.5%, transparent);
+  --dome-spec: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+
+/* A press: things that can be pressed sink a touch. */
+@keyframes nudge-down {
+  50% { translate: 0 2px; }
+}
