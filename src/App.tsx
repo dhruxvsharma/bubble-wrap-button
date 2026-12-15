@@ -1,10 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { PikaIcon, type IconSvgElement } from "@pikaicons/react";
 import {
-  ArrowDownIcon,
   ArrowUpIcon,
   ArrowRightIcon,
+  AlertCircleIcon,
+  ChatIcon,
+  Package01Icon,
+  TagIcon,
   AwardMedalIcon,
   CheckTickCircleIcon,
   CodeIcon,
@@ -383,7 +386,22 @@ let warmUntil = 0;
  * A small inverted label over (or under) what it describes. It waits a beat on hover, opens at
  * once for keyboard focus, and never shows on touch, where the thing itself should say enough.
  */
-function Tip({ content, side = "top", children, className, stay }: { content: ReactNode; side?: "top" | "bottom"; children: ReactNode; className?: string; stay?: boolean }) {
+function Tip({
+  content,
+  side = "top",
+  children,
+  className,
+  stay,
+  fun,
+}: {
+  content: ReactNode;
+  side?: "top" | "bottom";
+  children: ReactNode;
+  className?: string;
+  stay?: boolean;
+  /** A cheekier bubble: the page's colour, rounder, with a tail, and quicker to show up. */
+  fun?: boolean;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -427,7 +445,7 @@ function Tip({ content, side = "top", children, className, stay }: { content: Re
     <span
       ref={ref}
       aria-describedby={at ? id : undefined}
-      onPointerEnter={(e) => e.pointerType === "mouse" && open(450)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && open(fun ? 120 : 450)}
       onPointerLeave={close}
       onPointerDown={() => (stay ? open(0) : close())}
       onFocus={(e) => e.target.matches(":focus-visible") && open(0)}
@@ -443,7 +461,10 @@ function Tip({ content, side = "top", children, className, stay }: { content: Re
               role="tooltip"
               data-instant={at.instant || undefined}
               className={cn(
-                "tip pointer-events-none fixed z-[60] flex -translate-x-1/2 items-center gap-1.5 rounded-[8px] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--foreground)_86%,var(--background)),var(--foreground))] px-2.5 py-[6px] text-[12px] leading-[14px] font-medium whitespace-nowrap text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_4px_12px_-4px_rgb(0_0_0/0.3)]",
+                "pointer-events-none fixed z-[60] flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap",
+                fun
+                  ? "tip-fun rounded-full bg-[linear-gradient(180deg,color-mix(in_oklab,var(--accent)_82%,white),var(--accent))] px-3 py-[7px] text-[12.5px] leading-[14px] font-semibold tracking-[-0.01em] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),inset_0_-1px_0_rgb(0_0_0/0.12),0_6px_16px_-6px_color-mix(in_oklab,var(--accent)_70%,transparent)]"
+                  : "tip rounded-[8px] bg-[linear-gradient(180deg,color-mix(in_oklab,var(--foreground)_86%,var(--background)),var(--foreground))] px-2.5 py-[6px] text-[12px] leading-[14px] font-medium text-background shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_4px_12px_-4px_rgb(0_0_0/0.3)]",
                 side === "top" ? "-translate-y-full [--tip-from:4px]" : "[--tip-from:-4px]",
               )}
               style={{ left: at.x, top: at.y }}
@@ -977,8 +998,11 @@ function TryIt() {
       {/* A slow sheen crosses it on hover. */}
       <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.14),transparent)] opacity-0 transition-[translate,opacity] duration-700 ease-out group-hover:translate-x-[300%] group-hover:opacity-100" />
       Try it in the playground
-      <span className="grid size-7 place-items-center rounded-full bg-[color-mix(in_oklab,var(--background)_14%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]">
-        <SwapIcon icon={ArrowDownIcon} dir="down" size={13} />
+      <span className="grid size-7 place-items-center rounded-full bg-[color-mix(in_oklab,var(--background)_14%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-[background-color] duration-300 group-hover:bg-[color-mix(in_oklab,var(--background)_22%,transparent)]">
+        <svg aria-hidden viewBox="0 0 14 14" className="try-arrow size-[13px] overflow-visible" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+          <path className="try-shaft" d="M7 2.25v8.5" vectorEffect="non-scaling-stroke" />
+          <path className="try-head" d="M3.25 7.25 7 11l3.75-3.75" vectorEffect="non-scaling-stroke" />
+        </svg>
       </span>
     </a>
   );
@@ -1410,12 +1434,14 @@ function Playground() {
         </button>
       }
     >
+      {/* Everything in here takes the colour of the button you're building. */}
+      <div className="pg-tint" style={{ "--accent": finish.accent } as CSSProperties}>
       <Row inner="relative">
         {/* The bench, with every control in view under it. */}
         <div className="relative flex h-[260px] flex-col items-center justify-center overflow-hidden border-b border-line sm:h-[290px]" style={{ backgroundColor: "var(--mat)" }}>
           <Surface kind={surface} />
 
-          <div className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3">
+          <div className="absolute inset-x-5 top-4 z-10 flex items-start justify-between gap-3 sm:inset-x-8">
             <Segmented
               label="Surface"
               value={surface}
@@ -1573,6 +1599,7 @@ function Playground() {
           </code>
         </pre>
       </Row>
+      </div>
     </Section>
   );
 }
@@ -1864,15 +1891,21 @@ function Cell({ label, children, className }: { label: string; children: ReactNo
   return (
     <div className={cn("border-line px-5 py-5 sm:px-8", className)}>
       <p className="font-mono text-[10.5px] tracking-[0.07em] text-subtle uppercase">{label}</p>
-      <div className="mt-2 grid gap-1 font-mono text-[12.5px]">{children}</div>
+      <div className="mt-3 grid gap-1.5 font-mono text-[12.5px]">{children}</div>
     </div>
   );
 }
 
-function FLink({ href, children }: { href: string; children: ReactNode }) {
+function FLink({ href, icon, children }: { href: string; icon?: IconSvgElement; children: ReactNode }) {
   return (
-    <a href={href} {...away(href)} className="w-fit underline decoration-line underline-offset-4 transition-[text-decoration-color,color] duration-200 hover:text-foreground hover:decoration-[var(--accent)]">
-      {children}
+    <a href={href} {...away(href)} className="group/f flex w-fit items-center gap-2 transition-colors duration-200 hover:text-foreground">
+      {icon ? (
+        <span className="grid size-[22px] place-items-center rounded-[7px] bg-well text-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-[color,rotate,scale] duration-500 ease-[cubic-bezier(0.3,1.5,0.5,1)] group-hover/f:-rotate-[8deg] group-hover/f:scale-110 group-hover/f:text-foreground">
+          <Icon icon={icon} size={12} />
+        </span>
+      ) : null}
+      <span className="underline decoration-line underline-offset-4 transition-[text-decoration-color] duration-200 group-hover/f:decoration-[var(--accent)]">{children}</span>
+      <SwapIcon icon={ArrowRightIcon} dir="right" size={11} className="-ml-0.5 -rotate-45 text-faint opacity-0 transition-opacity duration-200 group-hover/f:opacity-100" />
     </a>
   );
 }
@@ -1885,63 +1918,115 @@ const LETTER_DOMES = [
   "radial-gradient(circle at 8.2px 7.3px, color-mix(in oklab, var(--accent) 55%, transparent) 0 2.6px, var(--accent) 3.1px, transparent 3.4px)",
 ].join(", ");
 
-/** The name, large and faint. Under your pointer its letters turn to bubble wrap. */
+/**
+ * The name, large and faint. Letters near the pointer fill with bubbles and swell up like a
+ * blister of wrap, more the closer you are. Press one and it pops, flat, then blows back up.
+ */
 function Wordmark() {
   const ref = useRef<HTMLDivElement>(null);
-  const move = (e: PointerEvent) => {
-    const el = ref.current!;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--x", `${e.clientX - r.left}px`);
-    el.style.setProperty("--y", `${e.clientY - r.top}px`);
-    el.style.setProperty("--glow", "1");
+  const word = [..."Bubble Wrap"];
+  const target = useRef(-999);
+  const level = useRef<number[]>(word.map(() => 0));
+  const frame = useRef(0);
+  const step = () => {
+    const el = ref.current;
+    if (!el) return;
+    const chars = el.querySelectorAll<HTMLElement>(".wm-ch");
+    let moving = false;
+    chars.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const d = (target.current - (r.left + r.width / 2)) / Math.max(40, r.width * 1.1);
+      const want = target.current < -900 ? 0 : Math.exp(-d * d);
+      const v = level.current[i] + (want - level.current[i]) * 0.16;
+      level.current[i] = Math.abs(v - want) < 0.002 ? want : v;
+      if (level.current[i] !== want) moving = true;
+      c.style.setProperty("--p", level.current[i].toFixed(3));
+    });
+    frame.current = moving ? requestAnimationFrame(step) : 0;
   };
-  const leave = () => ref.current!.style.setProperty("--glow", "0");
-  const type = "block whitespace-nowrap text-center text-[clamp(52px,14.6vw,118px)] leading-[0.92] font-semibold tracking-[-0.055em] select-none";
+  const kick = () => {
+    if (!frame.current) frame.current = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  const pop = (e: MouseEvent<HTMLSpanElement>) => {
+    const c = e.currentTarget;
+    if (c.dataset.popped !== undefined) return;
+    c.dataset.popped = "";
+    sounds.pop(0.9 + Math.random() * 0.3, 0);
+    window.setTimeout(() => delete c.dataset.popped, 1400);
+  };
   return (
-    <div ref={ref} aria-hidden onPointerMove={move} onPointerLeave={leave} className="relative overflow-hidden px-2 pt-9 pb-4 [--glow:0]">
-      <span className={cn(type, "text-[color-mix(in_oklab,var(--foreground)_6%,transparent)]")}>Bubble Wrap</span>
-      <span
-        className={cn(type, "absolute inset-x-2 top-9 bg-clip-text text-transparent transition-opacity duration-500")}
-        style={{
-          opacity: "var(--glow)",
-          backgroundImage: LETTER_DOMES,
-          backgroundSize: "8.4px 7.3px",
-          maskImage: "radial-gradient(110px circle at var(--x) var(--y), #000, transparent)",
-          WebkitMaskImage: "radial-gradient(110px circle at var(--x) var(--y), #000, transparent)",
-        }}
-      >
-        Bubble Wrap
-      </span>
+    <div
+      ref={ref}
+      aria-hidden
+      onPointerMove={(e) => {
+        target.current = e.clientX;
+        kick();
+      }}
+      onPointerLeave={() => {
+        target.current = -999;
+        kick();
+      }}
+      className="wordmark relative flex justify-center overflow-hidden px-2 pt-9 pb-4 text-[clamp(52px,14.6vw,118px)] leading-[0.92] font-semibold tracking-[-0.055em] whitespace-nowrap select-none"
+    >
+      {word.map((ch, i) =>
+        ch === " " ? (
+          <span key={i} className="w-[0.22em]" />
+        ) : (
+          <span key={i} className="wm-ch" onClick={pop}>
+            <span className="wm-base">{ch}</span>
+            <span className="wm-fill" style={{ backgroundImage: LETTER_DOMES }}>
+              {ch}
+            </span>
+          </span>
+        ),
+      )}
     </div>
   );
 }
 
 /** Other things I've made, with their link-preview pictures. */
 const ALSO = [
-  { name: "Safety Match", kind: "Button", href: "https://safety-match.vercel.app", image: "https://safety-match.vercel.app/og.png", text: "Strike it along the box before it works." },
-  { name: "Tamper Seal", kind: "Button", href: "https://tamper-seal-button.vercel.app", image: "https://tamper-seal-button.vercel.app/og.png", text: "Sealed shut until you peel the tape." },
-  { name: "Notchbar", kind: "Navbar", href: "https://notchbar-kappa.vercel.app", image: "https://notchbar-kappa.vercel.app/og.png", text: "The tab hanging at the top of this page." },
+  { name: "Safety Match", kind: "Button", href: "https://safety-match.vercel.app", image: "https://safety-match.vercel.app/og.png", focus: "92% 45%", text: "Strike it along the box before it works." },
+  { name: "Tamper Seal", kind: "Button", href: "https://tamper-seal-button.vercel.app", image: "https://tamper-seal-button.vercel.app/og.png", focus: "4% 36%", text: "Sealed shut until you peel the tape." },
+  { name: "Notchbar", kind: "Navbar", href: "https://notchbar-kappa.vercel.app", image: "https://notchbar-kappa.vercel.app/og.png", focus: "100% 60%", text: "The tab hanging at the top of this page." },
 ];
 
 const SOCIALS = [
-  { href: X, icon: XComIcon, label: "X" },
-  { href: "https://github.com/dhruxvsharma", icon: GithubIcon, label: "GitHub" },
-  { href: LINKEDIN, icon: LinkedinIcon, label: "LinkedIn" },
+  { href: X, icon: XComIcon, label: "X", tip: "Follow me, I post buttons", wiggle: "group-hover/s:-rotate-[14deg]" },
+  { href: "https://github.com/dhruxvsharma", icon: GithubIcon, label: "GitHub", tip: "Go on, steal my code", wiggle: "group-hover/s:rotate-[12deg]" },
+  { href: LINKEDIN, icon: LinkedinIcon, label: "LinkedIn", tip: "Hire me before someone else does", wiggle: "group-hover/s:-translate-y-[2px] group-hover/s:scale-110" },
 ];
+
+/** My name, each letter a bubble of its own that rises in a wave when you come to the card. */
+function Name() {
+  const letters = [..."Dhruv Sharma"];
+  return (
+    <p className="name relative w-fit text-[17px] leading-6 font-semibold tracking-[-0.025em]" aria-label="Dhruv Sharma">
+      {letters.map((ch, i) => (
+        <span key={i} aria-hidden className="name-ch" style={{ "--i": i } as CSSProperties}>
+          {ch === " " ? "\u00a0" : ch}
+        </span>
+      ))}
+      {/* A strip of wrap that rolls out under the name. */}
+      <span aria-hidden className="name-wrap" />
+    </p>
+  );
+}
 
 /** Who made it: a face, a line, where to find me, and a signature. */
 function AuthorCard() {
   return (
-    <div className="surface relative overflow-hidden rounded-[18px] p-5 sm:p-6">
-      {/* A patch of wrap in the corner, as on the stage. */}
+    <div className="author group/a surface relative overflow-hidden rounded-[18px] p-5 sm:p-6">
+      {/* A patch of wrap in the corner, as on the stage. It drifts in a touch when you come over. */}
       <div
         aria-hidden
-        className="lattice absolute -top-8 -right-8 h-44 w-72 opacity-90"
+        className="lattice absolute -top-8 -right-8 h-44 w-72 opacity-90 transition-[translate,opacity] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/a:-translate-x-3 group-hover/a:translate-y-2 group-hover/a:opacity-100"
         style={{ maskImage: "radial-gradient(ellipse at 100% 0, #000, transparent 70%)", WebkitMaskImage: "radial-gradient(ellipse at 100% 0, #000, transparent 70%)" }}
       />
       <div className="relative flex items-start justify-between">
         <p className="font-mono text-[10.5px] tracking-[0.06em] text-subtle uppercase">Made by</p>
-        <span aria-hidden className="-mt-1 -rotate-[5deg] font-hand text-[28px] leading-none font-medium text-[color-mix(in_oklab,var(--foreground)_32%,transparent)]">
+        <span aria-hidden className="signature -mt-1 -rotate-[5deg] font-hand text-[28px] leading-none font-medium">
           Dhruv
         </span>
       </div>
@@ -1952,17 +2037,17 @@ function AuthorCard() {
           width={52}
           height={52}
           loading="lazy"
-          className="size-[52px] rounded-full bg-well shadow-[0_0_0_3px_var(--field),0_0_0_4px_var(--line),0_6px_16px_-6px_rgb(16_24_40/0.3)]"
+          className="size-[52px] rounded-full bg-well shadow-[0_0_0_3px_var(--field),0_0_0_4px_var(--line),0_6px_16px_-6px_rgb(16_24_40/0.3)] transition-[rotate,scale] duration-500 ease-[cubic-bezier(0.3,1.5,0.5,1)] group-hover/a:-rotate-[6deg] group-hover/a:scale-[1.04]"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[17px] leading-6 font-semibold tracking-[-0.025em]">Dhruv Sharma</p>
-          <p className="text-[13.5px] leading-5 text-subtle">Product designer who builds real interfaces, with a soft spot for ones you can feel.</p>
+          <Name />
+          <p className="mt-1 text-[13.5px] leading-5 text-subtle">Product designer who builds real interfaces, with a soft spot for ones you can feel.</p>
         </div>
         <div className="flex items-center gap-1.5">
           {SOCIALS.map((s) => (
-            <Tip key={s.label} content={s.label}>
-              <a href={s.href} {...away(s.href)} aria-label={s.label} className="chip w-9 justify-center !px-0 !h-9">
-                <Icon icon={s.icon} size={15} />
+            <Tip key={s.label} content={s.tip} fun>
+              <a href={s.href} {...away(s.href)} aria-label={s.label} className="group/s chip w-9 justify-center !px-0 !h-9">
+                <Icon icon={s.icon} size={15} className={cn("transition-[rotate,translate,scale] duration-500 ease-[cubic-bezier(0.3,1.6,0.5,1)]", s.wiggle)} />
               </a>
             </Tip>
           ))}
@@ -1973,7 +2058,7 @@ function AuthorCard() {
 }
 
 /** Another thing I've made, with its link-preview picture. */
-function AlsoCard({ name, kind, href, image, text }: (typeof ALSO)[number]) {
+function AlsoCard({ name, kind, href, image, text }: Omit<(typeof ALSO)[number], "focus">) {
   return (
     <a href={href} {...away(href)} className="group/also surface surface-link flex flex-col rounded-[16px] p-1.5">
       <span className="relative block aspect-[1200/630] overflow-hidden rounded-[11px] bg-well shadow-[inset_0_0_0_1px_var(--line)]">
@@ -2025,8 +2110,9 @@ function Footer() {
           <span>Reduced motion</span>
         </Cell>
         <Cell label="Say hello" className="max-sm:col-span-2">
-          <FLink href={`${REPO}/issues`}>Open an issue</FLink>
-          <FLink href={X}>Message me on X</FLink>
+          <FLink href={`${REPO}/issues`} icon={ChatIcon}>Open an issue</FLink>
+          <FLink href={X} icon={XComIcon}>Message me on X</FLink>
+          <FLink href={LINKEDIN} icon={LinkedinIcon}>Or on LinkedIn</FLink>
         </Cell>
       </Row>
       {/* Press: the badge exactly as Vibrant Design issues it, a plain link at its own size. */}
@@ -2081,19 +2167,19 @@ const NAV: NavItem[] = [
           left={
             <>
               <PanelHeader title="More buttons" aside="by me" />
-              <PanelCards items={ALSO.map((a) => ({ href: a.href, title: a.name, text: a.text, icon: <img src={a.image} alt="" /> }))} />
+              <PanelCards items={ALSO.map((a) => ({ href: a.href, title: a.name, text: a.text, icon: <img src={a.image} alt="" style={{ objectPosition: a.focus, transformOrigin: a.focus }} /> }))} />
             </>
           }
           right={
             <PanelGrid
               title="Elsewhere"
               links={[
-                { href: REPO, label: "Source" },
-                { href: REGISTRY, label: "Registry" },
-                { href: `${REPO}/issues`, label: "Issues" },
-                { href: `${REPO}/releases`, label: "Releases" },
-                { href: X, label: "X" },
-                { href: LINKEDIN, label: "LinkedIn" },
+                { href: REPO, label: "Source", icon: <Icon icon={GithubIcon} size={12} /> },
+                { href: REGISTRY, label: "Registry", icon: <Icon icon={Package01Icon} size={12} /> },
+                { href: `${REPO}/issues`, label: "Issues", icon: <Icon icon={AlertCircleIcon} size={12} /> },
+                { href: `${REPO}/releases`, label: "Releases", icon: <Icon icon={TagIcon} size={12} /> },
+                { href: X, label: "X", icon: <Icon icon={XComIcon} size={11} /> },
+                { href: LINKEDIN, label: "LinkedIn", icon: <Icon icon={LinkedinIcon} size={12} /> },
               ]}
             />
           }

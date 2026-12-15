@@ -692,7 +692,7 @@ export function PanelCards({ items }: { items: PanelCard[] }) {
 }
 
 /** A compact two-column grid of short links, under a mono heading */
-export function PanelGrid({ title, links }: { title?: ReactNode; links: { href: string; label: string }[] }) {
+export function PanelGrid({ title, links }: { title?: ReactNode; links: { href: string; label: string; icon?: ReactNode }[] }) {
   const { close, reduced } = usePanel();
   return (
     <div className="nb-grid-wrap">
@@ -701,6 +701,7 @@ export function PanelGrid({ title, links }: { title?: ReactNode; links: { href: 
         {links.map((l, i) => (
           <motion.li key={l.href} className="nb-spot-item" {...rowIn(i * 0.5 + 1, reduced)}>
             <NavLink href={l.href} onClick={close} className="nb-row nb-grid-link">
+              {l.icon && <span className="nb-grid-icon">{l.icon}</span>}
               <span className="nb-truncate">{l.label}</span>
               <Arrow />
             </NavLink>

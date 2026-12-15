@@ -1108,3 +1108,144 @@ button.pill:active {
 @media (prefers-reduced-motion: reduce) {
   .finish-in, .finish-out { animation-duration: 1ms; }
 }
+
+/* ------------------------------------------------------------------ playground tint */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: oklch(0.54 0.19 262); }
+.pg-tint {
+  transition: --accent 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ------------------------------------------------------------------ try it arrow */
+/* The arrow reaches: its shaft stretches down and the head drops with it, overshooting a hair
+   before settling, as if it's pointing a little harder at where you're going. */
+.try-shaft,
+.try-head {
+  transform-box: fill-box;
+  transition: scale 520ms cubic-bezier(0.3, 1.55, 0.5, 1), translate 520ms cubic-bezier(0.3, 1.55, 0.5, 1);
+}
+.try-shaft {
+  transform-origin: 50% 0;
+}
+@media (hover: hover) {
+  .group:hover .try-shaft { scale: 1 1.28; }
+  .group:hover .try-head { translate: 0 2.4px; }
+}
+.group:active .try-head { translate: 0 3.2px; transition-duration: 120ms; }
+
+/* ------------------------------------------------------------------ fun tooltip */
+/* A speech bubble in the page's blue, with two little bubbles for a tail, that pops in. */
+@keyframes tip-fun-in {
+  0% { opacity: 0; scale: 0.55; translate: 0 6px; rotate: -5deg; }
+  55% { opacity: 1; scale: 1.06; translate: 0 -1px; rotate: 1.5deg; }
+  100% { opacity: 1; scale: 1; translate: 0 0; rotate: 0deg; }
+}
+.tip-fun {
+  transform-origin: 50% 120%;
+  animation: tip-fun-in 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.tip-fun::before,
+.tip-fun::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.tip-fun::before { bottom: -6px; width: 6px; height: 6px; }
+.tip-fun::after { bottom: -11px; left: calc(50% + 1px); width: 3px; height: 3px; }
+
+/* ------------------------------------------------------------------ author card */
+.name-ch {
+  display: inline-block;
+}
+@keyframes name-wave {
+  0% { translate: 0 0; color: inherit; }
+  35% { translate: 0 -3px; color: color-mix(in oklab, var(--accent) 80%, var(--foreground)); }
+  100% { translate: 0 0; color: inherit; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .author:hover .name-ch {
+    animation: name-wave 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+    animation-delay: calc(var(--i) * 32ms);
+  }
+}
+/* A strip of wrap rolls out under the name. */
+.name-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 5px;
+  background: radial-gradient(circle at 2.5px 2.5px, rgb(255 255 255 / 0.9) 0 0.6px, color-mix(in oklab, var(--accent) 45%, transparent) 1px 1.8px, var(--accent) 2.1px, transparent 2.4px) 0 0 / 6px 5px repeat-x;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0.85;
+  transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.author:hover .name-wrap {
+  clip-path: inset(0 0 0 0);
+  transition-delay: 120ms;
+}
+/* The signature, faint at rest, written again in blue when you come over. */
+.signature {
+  display: inline-block;
+  color: color-mix(in oklab, var(--foreground) 32%, transparent);
+  transition: color 400ms ease, rotate 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes sign {
+  from { clip-path: inset(-20% 100% -20% 0); }
+  to { clip-path: inset(-20% -10% -20% 0); }
+}
+@media (hover: hover) {
+  .author:hover .signature {
+    color: color-mix(in oklab, var(--accent) 75%, var(--foreground));
+    rotate: -3deg;
+    animation: sign 900ms cubic-bezier(0.55, 0.1, 0.3, 1) both;
+  }
+}
+
+/* ------------------------------------------------------------------ wordmark */
+/* Letters near the pointer fill with bubbles and swell like a blister (--p, 0 to 1). Press one
+   and it pops flat, then blows back up. */
+.wm-ch {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  translate: 0 calc(var(--p, 0) * -7px);
+  scale: calc(1 + var(--p, 0) * 0.05);
+  transform-origin: 50% 100%;
+}
+.wm-ch > span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+.wm-base {
+  color: color-mix(in oklab, var(--foreground) calc(6% + var(--p, 0) * 5%), transparent);
+}
+.wm-fill {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-size: 8.4px 7.3px;
+  opacity: var(--p, 0);
+}
+@keyframes wm-pop {
+  0% { scale: 1 1; }
+  7% { scale: 1.14 0.78; }
+  18% { scale: 0.97 1.03; }
+  28% { scale: 1 1; }
+  100% { scale: 1 1; }
+}
+@keyframes wm-gone {
+  0%, 4% { opacity: var(--p, 0); }
+  10%, 70% { opacity: 0; }
+  100% { opacity: var(--p, 0); }
+}
+.wm-ch[data-popped] > span {
+  animation: wm-pop 1400ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.wm-ch[data-popped] .wm-fill {
+  animation: wm-pop 1400ms cubic-bezier(0.3, 0.7, 0.4, 1), wm-gone 1400ms ease;
+}
