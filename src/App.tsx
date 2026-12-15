@@ -33,6 +33,7 @@ import { StarOnGitHub } from "@/components/star-on-github";
 import { Notchbar, PanelCards, PanelFooter, PanelGrid, PanelHeader, PanelLink, PanelSplit, type NavItem } from "@/components/notchbar/notchbar";
 import "@/components/notchbar/notchbar.css";
 import { cn } from "@/lib/utils";
+import { Analytics } from "@vercel/analytics/react";
 
 const REPO = "https://github.com/dhruxvsharma/bubble-wrap-button";
 const REGISTRY = "https://raw.githubusercontent.com/dhruxvsharma/bubble-wrap-button/main/public/r/bubble-wrap-button.json";
@@ -2545,6 +2546,7 @@ export function App() {
         </main>
         <Footer />
       </div>
+      <Analytics />
     </div>
   );
 }
