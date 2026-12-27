@@ -93,7 +93,7 @@ Any other `<button>` attributes are passed through to the button.
 
 ## Author
 
-Designed and built by **Dhruv Sharma** ([@dhruxvsharma](https://x.com/dhruxvsharma)), a designer learning design engineering. I also edit videos and make content. Find me as **dhruxvsharma** on [X](https://x.com/dhruxvsharma), [LinkedIn](https://www.linkedin.com/in/dhruxvsharma/) and [GitHub](https://github.com/dhruxvsharma).
+Designed and built by **[Dhruv Sharma](https://dhruxv.framer.website/)** ([@dhruxvsharma](https://x.com/dhruxvsharma)), a UX and product designer learning design engineering. I also edit videos and make content. Find me as **dhruxvsharma** on [X](https://x.com/dhruxvsharma), [LinkedIn](https://www.linkedin.com/in/dhruxvsharma/) and [GitHub](https://github.com/dhruxvsharma).
 
 More of my buttons and bits: [Safety Match](https://safety-match.vercel.app), [Tamper Seal Button](https://tamper-seal-button.vercel.app) and [Notchbar](https://notchbar-kappa.vercel.app).
 

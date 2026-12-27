@@ -2122,7 +2122,7 @@ function Wordmark() {
 const ALSO = [
   { name: "Safety Match", kind: "Button", href: "https://safety-match.vercel.app", image: "https://safety-match.vercel.app/og.png", focus: "92% 45%", text: "Strike it along the box before it works." },
   { name: "Tamper Seal", kind: "Button", href: "https://tamper-seal-button.vercel.app", image: "https://tamper-seal-button.vercel.app/og.png", focus: "4% 36%", text: "Sealed shut until you peel the tape." },
-  { name: "Notchbar", kind: "Navbar", href: "https://notchbar-kappa.vercel.app", image: "https://notchbar-kappa.vercel.app/og.png", focus: "100% 60%", text: "The tab hanging at the top of this page." },
+  { name: "Hedwig at Home", kind: "Button", href: "https://hedwig-at-home.vercel.app", image: "https://hedwig-at-home.vercel.app/og.jpg", focus: "77% 32%", text: "An owl flies off with your invite and brings back the answer." },
 ];
 
 const SOCIALS = [
@@ -2224,7 +2224,7 @@ function AuthorCard() {
         />
         <div className="min-w-0 flex-1">
           <Name />
-          <p className="mt-1 text-[13.5px] leading-5 text-subtle">Designer learning design engineering, with a soft spot for interfaces you can feel.</p>
+          <p className="mt-1 text-[13.5px] leading-5 text-subtle">UX and product designer learning design engineering, with a soft spot for interfaces you can feel.</p>
         </div>
         <div className="flex items-center gap-1.5 max-sm:basis-full max-sm:border-t max-sm:border-line max-sm:pt-4">
           {SOCIALS.map((s) => (
@@ -2248,7 +2248,7 @@ function AlsoCard({ name, kind, href, image, text }: Omit<(typeof ALSO)[number],
         <img src={image} alt="" loading="lazy" className="size-full object-cover transition-[scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/also:scale-[1.03]" />
         <span aria-hidden className="absolute inset-0 rounded-[11px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]" />
       </span>
-      <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-3 py-1 sm:px-2.5 sm:pt-3 sm:pb-2.5">
+      <span className="flex min-w-0 flex-1 items-start justify-between gap-2 px-3 py-1 max-sm:pr-1 sm:px-2.5 sm:pt-3 sm:pb-2.5">
         <span className="min-w-0">
           <span className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.015em]">
             {name}
@@ -2385,7 +2385,12 @@ function Footer() {
       <Row className="border-b-0">
         <Wordmark />
         <div className="flex h-12 items-center justify-between border-t border-line px-5 text-[12.5px] text-subtle sm:px-8">
-          <span>© 2026 Dhruv Sharma · MIT licensed</span>
+          <span>
+            © 2026{" "}
+            <a href="https://dhruxv.framer.website/" target="_blank" rel="me noopener" className="underline decoration-line underline-offset-4 transition-colors duration-200 hover:text-foreground">
+              Dhruv Sharma
+            </a> · MIT licensed
+          </span>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0 })}
